@@ -24,13 +24,13 @@
             <HBox fx:id="hboxLogo" alignment="CENTER_LEFT" spacing="10" styleClass="dash-logo-box">
                 <children>
                     <Button fx:id="btnToggleSidebar" text="☰" onAction="#onToggleSidebar" styleClass="icon-btn" />
-                    <Label fx:id="lblLogoText" text="H3K BAKERY" styleClass="dash-logo-text"/>
+                    <Label fx:id="lblLogoText" text="3K BAKERY" styleClass="dash-logo-text"/>
                 </children>
             </HBox>
 
             <!-- Navigation with Scroll -->
             <ScrollPane fx:id="scrollNav" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
-                        VBox.vgrow="ALWAYS" style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;">
+                        VBox.vgrow="ALWAYS" styleClass="menu-navigation-scroll">
                 <content>
                     <VBox styleClass="dash-nav" spacing="12">
                         <!-- PHÂN HỆ: TỔNG QUAN -->
@@ -127,8 +127,8 @@
             </center>
 
             <bottom>
-                <HBox alignment="CENTER_RIGHT" style="-fx-padding: 5 20; -fx-background-color: #f8f9fa;">
-                    <Label fx:id="lblThongBao" style="-fx-text-fill: #DC2626; -fx-font-size: 12px;"/>
+                <HBox alignment="CENTER_RIGHT" styleClass="menu-status-bar">
+                    <Label fx:id="lblThongBao" styleClass="menu-status-message"/>
                 </HBox>
             </bottom>
         </BorderPane>

@@ -435,7 +435,7 @@ public class MainViewFXMLController {
         }
 
         Stage stage = currentStage();
-        stage.setTitle("H3K Bakery - Main Menu");
+        stage.setTitle("3K Bakery - Main Menu");
         stage.setResizable(true);
         stage.setMinWidth(1280);
         stage.setMinHeight(720);

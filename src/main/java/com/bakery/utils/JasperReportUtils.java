@@ -83,7 +83,7 @@ public final class JasperReportUtils {
 
         JasperPrint print = buildPrintKinhDoanh(tieuDe, kyBaoCao, doanhThu, giaVon,
                 loiNhuan, tongGiaoDich, nguoiXuat, chiTietRows, chartStream);
-        exportToPdf(print, outputFile, "Báo cáo kinh doanh H3K Bakery");
+        exportToPdf(print, outputFile, "Báo cáo kinh doanh 3K Bakery");
     }
 
     /**
@@ -166,7 +166,7 @@ public final class JasperReportUtils {
 
         JasperPrint print = JasperFillManager.fillReport(report, params,
                 new JRMapCollectionDataSource(dataRows));
-        exportToPdf(print, outputFile, "Hóa đơn bán hàng H3K Bakery");
+        exportToPdf(print, outputFile, "Hóa đơn bán hàng 3K Bakery");
     }
 
     // ─── LỊCH SỬ MUA HÀNG (PDF) ──────────────────────────────────────────────
@@ -221,7 +221,7 @@ public final class JasperReportUtils {
 
         JasperPrint print = JasperFillManager.fillReport(report, params,
                 new JRMapCollectionDataSource(dataRows));
-        exportToPdf(print, outputFile, "Lịch sử mua hàng H3K Bakery");
+        exportToPdf(print, outputFile, "Lịch sử mua hàng 3K Bakery");
     }
 
     // ─── PHIẾU NHẬP KHO (PDF) ────────────────────────────────────────────────
@@ -405,7 +405,7 @@ public final class JasperReportUtils {
 
         JasperPrint print = JasperFillManager.fillReport(report, params,
                 new JRMapCollectionDataSource(dataRows));
-        exportToPdf(print, outputFile, "Báo cáo phiếu nhập kho H3K Bakery");
+        exportToPdf(print, outputFile, "Báo cáo phiếu nhập kho 3K Bakery");
     }
 
 
@@ -499,7 +499,7 @@ public final class JasperReportUtils {
         exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(outputFile));
 
         SimplePdfExporterConfiguration config = new SimplePdfExporterConfiguration();
-        config.setMetadataCreator("H3K Bakery Management System");
+        config.setMetadataCreator("3K Bakery Management System");
         config.setMetadataTitle(metaTitle);
         exporter.setConfiguration(config);
 

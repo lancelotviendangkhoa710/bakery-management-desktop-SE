@@ -31,13 +31,13 @@ public class ThuKhoDashboardViewFXMLController extends BaseController {
 
     @FXML
     private void onMoKho() {
-        transitionTo(lblTenThuKho, "/fxml/kho/KhoView.fxml", "H3K Bakery - Kho tong", 1280, 720);
+        transitionTo(lblTenThuKho, "/fxml/kho/KhoView.fxml", "3K Bakery - Kho tong", 1280, 720);
     }
 
     @FXML
     private void onDangXuat() {
         xacThucService.dangXuat();
         UserSession.clear();
-        transitionTo(lblTenThuKho, "/fxml/hethong/DangNhapView.fxml", "H3K Bakery - Dang nhap", 1280, 720);
+        transitionTo(lblTenThuKho, "/fxml/hethong/DangNhapView.fxml", "3K Bakery - Dang nhap", 1280, 720);
     }
 }

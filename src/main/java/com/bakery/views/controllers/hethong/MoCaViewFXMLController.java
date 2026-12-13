@@ -105,9 +105,9 @@ public class MoCaViewFXMLController extends BaseController implements IMoCaView 
                     stage.close();
                     // Chuyển hướng cửa sổ chính (owner) sang màn hình Đăng nhập
                     javafx.stage.Stage ownerStage = (javafx.stage.Stage) stage.getOwner();
-                    transitionTo(ownerStage.getScene().getRoot(), "/fxml/hethong/DangNhapView.fxml", "H3K Bakery - Đăng nhập", 1366, 768);
+                    transitionTo(ownerStage.getScene().getRoot(), "/fxml/hethong/DangNhapView.fxml", "3K Bakery - Đăng nhập", 1366, 768);
                 } else {
-                    transitionTo(btnBatDau, "/fxml/hethong/DangNhapView.fxml", "H3K Bakery - Đăng nhập", 1366, 768);
+                    transitionTo(btnBatDau, "/fxml/hethong/DangNhapView.fxml", "3K Bakery - Đăng nhập", 1366, 768);
                 }
             } catch (Exception e) {
                 hienThiLoi("Lỗi chuyển màn hình: " + e.getMessage());

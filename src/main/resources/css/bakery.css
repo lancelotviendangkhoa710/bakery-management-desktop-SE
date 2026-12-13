@@ -6,6 +6,13 @@
 
 /* ─── ROOT & FONT ─── */
 .root {
+    /* Màu tra cứu dùng chung cho báo cáo, sổ quỹ và hộp thoại ca. */
+    -bg-app: #F1EFE8;
+    -bg-surface: #FFFFFF;
+    -border-default: #D3D1C7;
+    -amber-primary: #D85A30;
+    -amber-subtle: #FAEEDA;
+    -text-secondary: #888780;
     -fx-font-family: "Segoe UI";
     font-family: "Segoe UI";
     -fx-font-size: 13px;
@@ -4400,3 +4407,11 @@
 .lbl-muted {
     -fx-text-fill: #888780;
 }
+
+/* Giao diện đăng nhập, menu và hóa đơn. */
+.login-background-overlay { -fx-background-color: rgba(0, 0, 0, 0.18); }
+.login-card-divider { -fx-background-color: rgba(255,255,255,0.12); }
+.menu-navigation-scroll { -fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent; }
+.menu-status-bar { -fx-padding: 5 20; -fx-background-color: #f8f9fa; }
+.menu-status-message { -fx-text-fill: #DC2626; -fx-font-size: 12px; }
+.receipt-note { -fx-font-style: italic; -fx-text-fill: #555; }

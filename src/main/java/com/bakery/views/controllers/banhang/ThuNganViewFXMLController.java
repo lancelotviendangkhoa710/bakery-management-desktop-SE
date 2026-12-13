@@ -121,7 +121,7 @@ public class ThuNganViewFXMLController {
 
     @FXML
     private void handleNavPOS() {
-        moScene(btnMenuPOS, "/fxml/banhang/DonHangView.fxml", "H3K Bakery - Ban hang POS", 1280, 720);
+        moScene(btnMenuPOS, "/fxml/banhang/DonHangView.fxml", "3K Bakery - Ban hang POS", 1280, 720);
     }
 
     @FXML
@@ -139,12 +139,12 @@ public class ThuNganViewFXMLController {
 
     @FXML
     private void handleNavCustomers() {
-        moScene(btnMenuCustomers, "/fxml/khachhang/KhachHangView.fxml", "H3K Bakery - Khach hang", 1280, 720);
+        moScene(btnMenuCustomers, "/fxml/khachhang/KhachHangView.fxml", "3K Bakery - Khach hang", 1280, 720);
     }
 
     @FXML
     private void handleNavHistory() {
-        moScene(btnMenuHistory, "/fxml/baocao/BaoCaoView.fxml", "H3K Bakery - Bao cao giao dich", 1280, 720);
+        moScene(btnMenuHistory, "/fxml/baocao/BaoCaoView.fxml", "3K Bakery - Bao cao giao dich", 1280, 720);
     }
 
     private void navigateToModule(Button activeBtn, String title, String placeholderMsg) {

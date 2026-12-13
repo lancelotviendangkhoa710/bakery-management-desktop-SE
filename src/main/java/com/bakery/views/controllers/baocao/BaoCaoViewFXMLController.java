@@ -674,12 +674,12 @@ public class BaoCaoViewFXMLController extends BaseController {
 
     @FXML
     private void onMoPOS() {
-        transitionTo(lblDoanhThu, "/fxml/banhang/DonHangView.fxml", "H3K Bakery - POS", 1280, 720);
+        transitionTo(lblDoanhThu, "/fxml/banhang/DonHangView.fxml", "3K Bakery - POS", 1280, 720);
     }
 
     @FXML
     private void onMoInventory() {
-        transitionTo(lblDoanhThu, "/fxml/kho/KhoView.fxml", "H3K Bakery - Inventory", 1366, 768);
+        transitionTo(lblDoanhThu, "/fxml/kho/KhoView.fxml", "3K Bakery - Inventory", 1366, 768);
     }
 
     /**

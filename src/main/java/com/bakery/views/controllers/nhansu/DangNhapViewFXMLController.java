@@ -117,7 +117,7 @@ public class DangNhapViewFXMLController extends BaseController {
         chayAnimationTieuDe();
     }
 
-    /** Slide-in + fade-in cho tiêu đề H3K và tên tiệm bánh khi màn hình khởi động. */
+    /** Slide-in + fade-in cho tiêu đề 3K và tên tiệm bánh khi màn hình khởi động. */
     private void chayAnimationTieuDe() {
         if (lblBrandGiant == null || lblBrandName == null) return;
 
@@ -127,7 +127,7 @@ public class DangNhapViewFXMLController extends BaseController {
         lblBrandName.setOpacity(0);
         lblBrandName.setTranslateY(-15);
 
-        // --- Animation cho "H3K" ---
+        // --- Animation cho "3K" ---
         FadeTransition fadeGiant = new FadeTransition(Duration.millis(600), lblBrandGiant);
         fadeGiant.setFromValue(0);
         fadeGiant.setToValue(1);
@@ -144,7 +144,7 @@ public class DangNhapViewFXMLController extends BaseController {
 
         ParallelTransition animGiant = new ParallelTransition(fadeGiant, slideGiant, scaleGiant);
 
-        // --- Animation cho "La Boulangerie H3K" (bắt đầu sau 200ms) ---
+        // --- Animation cho "La Boulangerie 3K" (bắt đầu sau 200ms) ---
         FadeTransition fadeName = new FadeTransition(Duration.millis(500), lblBrandName);
         fadeName.setFromValue(0);
         fadeName.setToValue(1);
@@ -155,7 +155,7 @@ public class DangNhapViewFXMLController extends BaseController {
 
         ParallelTransition animName = new ParallelTransition(fadeName, slideName);
 
-        // Chạy: H3K trước, tên tiệm sau 200ms
+        // Chạy: 3K trước, tên tiệm sau 200ms
         SequentialTransition sequence = new SequentialTransition(
                 animGiant,
                 new PauseTransition(Duration.millis(80)),
@@ -668,7 +668,7 @@ public class DangNhapViewFXMLController extends BaseController {
                 return;
             }
             transitionTo(txtTenDangNhap, "/fxml/hethong/MoCaView.fxml",
-                    "H3K Bakery - Mo ca lam viec", 1366, 768);
+                    "3K Bakery - Mo ca lam viec", 1366, 768);
             return;
         }
         quayLaiMenuChinh(txtTenDangNhap);

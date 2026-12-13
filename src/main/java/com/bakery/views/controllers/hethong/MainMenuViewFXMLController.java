@@ -389,7 +389,7 @@ public class MainMenuViewFXMLController {
             }
 
             String fxmlPath = caoDangMo ? "/fxml/hethong/DoiSoatDongCaView.fxml" : "/fxml/hethong/MoCaView.fxml";
-            String title = caoDangMo ? "H3K Bakery - Dong ca" : "H3K Bakery - Mo ca";
+            String title = caoDangMo ? "3K Bakery - Dong ca" : "3K Bakery - Mo ca";
 
             URL fxmlUrl = getClass().getResource(fxmlPath);
             FXMLLoader loader = new FXMLLoader(fxmlUrl);
@@ -626,7 +626,7 @@ public class MainMenuViewFXMLController {
                 scene.getStylesheets().add(cssUrl.toExternalForm());
 
             Stage stage = (Stage) lblTenNguoiDung.getScene().getWindow();
-            stage.setTitle("H3K Bakery - Dang nhap");
+            stage.setTitle("3K Bakery - Dang nhap");
             stage.setScene(scene);
             stage.setResizable(true);
             stage.centerOnScreen();
@@ -848,7 +848,7 @@ public class MainMenuViewFXMLController {
             if (cssUrl != null)
                 scene.getStylesheets().add(cssUrl.toExternalForm());
             javafx.stage.Stage stage = (javafx.stage.Stage) lblTenNguoiDung.getScene().getWindow();
-            stage.setTitle("H3K Bakery - Dang nhap");
+            stage.setTitle("3K Bakery - Dang nhap");
             stage.setScene(scene);
             stage.setResizable(true);
             stage.centerOnScreen();

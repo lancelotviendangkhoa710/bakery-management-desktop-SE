@@ -20,7 +20,7 @@
                     </padding>
                     <children>
                         <!-- Header -->
-                        <Label fx:id="lblBakeryName" text="H3K BAKERY" styleClass="receipt-brand" />
+                        <Label fx:id="lblBakeryName" text="3K BAKERY" styleClass="receipt-brand" />
                         <Label text="Thưởng thức hương vị ngọt ngào" styleClass="lbl-small" />
                         <Label fx:id="lblTieuDe" text="HÓA ĐƠN THANH TOÁN" styleClass="receipt-title">
                             <VBox.margin>
@@ -120,10 +120,9 @@
                                 </HBox>
                                 <!-- Dòng đọc số tiền bằng chữ — giảm nhầm lẫn cho nhân viên -->
                                 <Label fx:id="lblDocChuThanhToan" text=""
-                                       styleClass="lbl-small"
+                                       styleClass="lbl-small, receipt-note"
                                        wrapText="true"
-                                       maxWidth="Infinity"
-                                       style="-fx-font-style: italic; -fx-text-fill: #555;">
+                                       maxWidth="Infinity">
                                     <VBox.margin><Insets top="2.0"/></VBox.margin>
                                 </Label>
                             </children>

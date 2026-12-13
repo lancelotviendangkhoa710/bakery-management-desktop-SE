@@ -2,7 +2,7 @@
 <!DOCTYPE jasperReport PUBLIC "-//JasperReports//DTD Report Design//EN"
         "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
 
-<!-- Báo cáo lịch sử mua hàng H3K Bakery -->
+<!-- Báo cáo lịch sử mua hàng 3K Bakery -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
@@ -63,7 +63,7 @@
                 <textElement textAlignment="Center" verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="18" isBold="true"/>
                 </textElement>
-                <text><![CDATA[🍞  H3K BAKERY — LỊCH SỬ MUA HÀNG]]></text>
+                <text><![CDATA[🍞  3K BAKERY — LỊCH SỬ MUA HÀNG]]></text>
             </staticText>
 
             <!-- Tiêu đề phụ -->
@@ -234,7 +234,7 @@
                 <textElement verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="8"/>
                 </textElement>
-                <textFieldExpression><![CDATA["H3K Bakery   |   Ngày xuất: " + $P{P_NGAY_XUAT} + "   |   Người xuất: " + $P{P_NGUOI_XUAT}]]></textFieldExpression>
+                <textFieldExpression><![CDATA["3K Bakery   |   Ngày xuất: " + $P{P_NGAY_XUAT} + "   |   Người xuất: " + $P{P_NGUOI_XUAT}]]></textFieldExpression>
             </textField>
             <textField>
                 <reportElement x="361" y="4" width="174" height="16" forecolor="#A8A29E" uuid="0f16786f-41ad-47e6-9575-3ed9ff02e1fb"/>

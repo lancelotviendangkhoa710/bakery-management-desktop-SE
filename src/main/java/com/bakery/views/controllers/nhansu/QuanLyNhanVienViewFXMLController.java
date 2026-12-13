@@ -200,7 +200,7 @@ public class QuanLyNhanVienViewFXMLController extends BaseController {
             });
 
             Stage dialog = new Stage();
-            dialog.setTitle(nv == null ? "H3K Bakery — Thêm nhân viên" : "H3K Bakery — Sửa nhân viên");
+            dialog.setTitle(nv == null ? "3K Bakery — Thêm nhân viên" : "3K Bakery — Sửa nhân viên");
             dialog.setScene(scene);
             dialog.initModality(Modality.APPLICATION_MODAL);
             dialog.initOwner(tblNhanVien.getScene().getWindow());

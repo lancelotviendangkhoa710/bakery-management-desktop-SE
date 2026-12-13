@@ -258,7 +258,7 @@ public class NguyenLieuViewFXMLController extends BaseController implements INgu
             ThemNguyenLieuDialogController dialogCtrl = loader.getController();
             dialogCtrl.khoiTao(cachedDsDVT, cachedDsNCC);
             Stage stage = new Stage();
-            stage.setTitle("H3K Bakery — Thêm nguyên liệu mới");
+            stage.setTitle("3K Bakery — Thêm nguyên liệu mới");
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.initOwner(tblNguyenLieu.getScene().getWindow());
             stage.setResizable(false);
@@ -296,7 +296,7 @@ public class NguyenLieuViewFXMLController extends BaseController implements INgu
             SuaNguyenLieuDialogController ctrl = loader.getController();
             ctrl.khoiTaoSua(nl, cachedDsDVT);
             Stage stage = new Stage();
-            stage.setTitle("H3K Bakery — Sửa nguyên liệu");
+            stage.setTitle("3K Bakery — Sửa nguyên liệu");
             stage.setScene(scene);
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.initOwner(tblNguyenLieu.getScene().getWindow());

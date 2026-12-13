@@ -28,7 +28,7 @@
 
     <!-- Layer 2: Dark overlay (0.18) -->
     <Region maxWidth="Infinity" maxHeight="Infinity"
-            style="-fx-background-color: rgba(0, 0, 0, 0.18);"/>
+            styleClass="login-background-overlay"/>
 
     <!-- ── Layer 3: Glassmorphism Form Card (centered) ── -->
     <VBox styleClass="login-glass-card"
@@ -40,15 +40,15 @@
         <!-- Brand header -->
         <VBox alignment="CENTER" spacing="3">
             <padding><Insets top="20" right="36" bottom="14" left="36"/></padding>
-            <Label fx:id="lblBrandGiant" text="H3K" styleClass="login-brand-giant"/>
+            <Label fx:id="lblBrandGiant" text="3K" styleClass="login-brand-giant"/>
             <Region prefHeight="4"/>
-            <Label fx:id="lblBrandName" text="La Boulangerie H3K" styleClass="login-brand-name"/>
+            <Label fx:id="lblBrandName" text="La Boulangerie 3K" styleClass="login-brand-name"/>
             <Label text="Hệ thống quản lý tiệm bánh" styleClass="login-glass-subtitle"/>
         </VBox>
 
         <!-- Divider -->
         <Region prefHeight="1" maxWidth="Infinity"
-                style="-fx-background-color: rgba(255,255,255,0.12);"/>
+                styleClass="login-card-divider"/>
 
         <!-- Form Content Area — all panels in this StackPane -->
         <StackPane alignment="TOP_CENTER" VBox.vgrow="ALWAYS">

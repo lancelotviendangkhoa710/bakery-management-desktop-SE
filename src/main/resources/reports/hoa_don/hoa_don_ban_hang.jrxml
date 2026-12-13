@@ -2,7 +2,7 @@
 <!DOCTYPE jasperReport PUBLIC "-//JasperReports//DTD Report Design//EN"
         "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
 
-<!-- Hóa đơn bán hàng H3K Bakery — khổ A5 (148x210mm) -->
+<!-- Hóa đơn bán hàng 3K Bakery — khổ A5 (148x210mm) -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
@@ -75,7 +75,7 @@
                 <textElement textAlignment="Center" verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="16" isBold="true"/>
                 </textElement>
-                <text><![CDATA[🍞  H3K BAKERY]]></text>
+                <text><![CDATA[🍞  3K BAKERY]]></text>
             </staticText>
             <staticText>
                 <reportElement x="0" y="34" width="380" height="14" forecolor="#FFEEDD" uuid="288a45f0-42e3-4064-a978-6a834d25b4c1"/>
@@ -243,7 +243,7 @@
             <staticText>
                 <reportElement x="0" y="6" width="380" height="12" forecolor="#A8A29E" uuid="374b580e-242d-4a1e-81ec-f923390debae"/>
                 <textElement textAlignment="Center"><font fontName="DejaVu Sans" size="8"/></textElement>
-                <text><![CDATA[Cảm ơn quý khách đã mua hàng tại H3K Bakery! 🍞]]></text>
+                <text><![CDATA[Cảm ơn quý khách đã mua hàng tại 3K Bakery! 🍞]]></text>
             </staticText>
             <staticText>
                 <reportElement x="0" y="18" width="380" height="12" forecolor="#A8A29E" uuid="b607fec0-bf69-47b5-9c1b-5f2d87ada9f1"/>

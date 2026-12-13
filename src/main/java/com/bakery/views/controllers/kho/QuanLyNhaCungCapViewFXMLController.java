@@ -174,7 +174,7 @@ public class QuanLyNhaCungCapViewFXMLController extends BaseController {
             if (ncc != null) ctrl.khoiTaoSua(ncc);
 
             Stage stage = new Stage();
-            stage.setTitle(ncc == null ? "H3K Bakery — Thêm Nhà Cung Cấp" : "H3K Bakery — Sửa Nhà Cung Cấp");
+            stage.setTitle(ncc == null ? "3K Bakery — Thêm Nhà Cung Cấp" : "3K Bakery — Sửa Nhà Cung Cấp");
             stage.setScene(scene);
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.initOwner(tvNhaCungCap.getScene().getWindow());

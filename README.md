@@ -1,7 +1,30 @@
+## Chạy demo trên máy đã phục hồi
+
+Mở Docker Desktop, chờ Docker sẵn sàng, rồi chạy tại thư mục dự án:
+
+```powershell
+.\start-demo.ps1
+```
+
+Script chọn Java 21, khởi động container `bakery-oracle`, chờ CSDL sẵn sàng và chạy ứng dụng bằng Maven. Dữ liệu Oracle được lưu trong volume `bakery-oracle-data`.
+
+| Tài khoản | Mật khẩu demo | Vai trò |
+|---|---|---|
+| `khoa` | `0710006` | Quản lý; tài khoản seed yêu cầu đổi mật khẩu ở lần đầu |
+| `thu_ngan` | `Demo3K123` | Thu ngân |
+| `thu_kho` | `Demo3K123` | Thủ kho |
+| `dau_bep` | `Demo3K123` | Thợ bếp |
+
+Để demo nhập kho: dùng tài khoản thủ kho, mở Nhập kho → Nhập từ File, chọn nhà cung cấp và file `demo/nhap-kho.json`, kiểm tra bản xem trước rồi xác nhận lưu. File gồm Bột mì và Đường, tổng giá trị 720.000đ; dùng cùng bộ danh mục từ script seed. Hạn sử dụng mẫu là 01/06/2027.
+
+Để demo bán hàng: dùng tài khoản thu ngân, mở ca, chọn Cupcake Dâu Tây còn tồn, nhập tiền khách đưa và thanh toán. CSDL phục hồi đã có mẻ bánh mẫu phục vụ luồng này.
+
+Kết nối của môi trường này dùng service `FREEPDB1` tại `localhost:1521`; khóa tên tài khoản mà ứng dụng đọc là `db.user`. Không xóa volume Oracle nếu muốn giữ dữ liệu demo. Bộ `database/install.sql` đang được rà soát để cài mới nhất quán; hướng dẫn này dành cho môi trường đã phục hồi.
+
 <div align="center">
 
 <!-- Typing SVG Animation -->
-<img src="https://readme-typing-svg.demolab.com?font=Outfit&weight=800&size=32&duration=3000&pause=1000&color=D85A30&center=true&vCenter=true&width=650&lines=%F0%9F%A5%90+H3K+Bakery+Management;H%E1%BB%87+Th%E1%BB%91ng+Qu%E1%BA%A3n+L%C3%BD+Ti%E1%BB%87m+B%C3%A1nh;Java+21+%2B+JavaFX+25+%2B+Oracle+12c;%F0%9F%9A%80+H%C6%B0%E1%BB%9Bng+D%E1%BA%ABn+C%C3%A0i+%C4%90%E1%BA%B7t+Chi+Ti%E1%BA%BFt" alt="H3K Bakery Animation" />
+<img src="https://readme-typing-svg.demolab.com?font=Outfit&weight=800&size=32&duration=3000&pause=1000&color=D85A30&center=true&vCenter=true&width=650&lines=%F0%9F%A5%90+3K+Bakery+Management;H%E1%BB%87+Th%E1%BB%91ng+Qu%E1%BA%A3n+L%C3%BD+Ti%E1%BB%87m+B%C3%A1nh;Java+21+%2B+JavaFX+25+%2B+Oracle+12c;%F0%9F%9A%80+H%C6%B0%E1%BB%9Bng+D%E1%BA%ABn+C%C3%A0i+%C4%90%E1%BA%B7t+Chi+Ti%E1%BA%BFt" alt="3K Bakery Animation" />
 
 <p align="center">
   <img src="https://img.shields.io/badge/Java-21-FF6B35?style=for-the-badge&logo=openjdk&logoColor=white" />
@@ -21,7 +44,7 @@
 
 ## 🥐 ✨ Giới Thiệu Chung
 
-**H3K Bakery Management System** là giải pháp phần mềm Desktop chuyên nghiệp, phục vụ toàn diện hoạt động vận hành và kinh doanh của cửa hàng/chuỗi cửa hàng bánh ngọt. Dự án được phát triển tuân thủ nghiêm ngặt mô hình kiến trúc **MVP (Model - View - Presenter)**, mang lại khả năng phân tách trách nhiệm tối đa, vận hành mượt mà và dễ dàng bảo trì mở rộng.
+**3K Bakery Management System** là giải pháp phần mềm Desktop chuyên nghiệp, phục vụ toàn diện hoạt động vận hành và kinh doanh của cửa hàng/chuỗi cửa hàng bánh ngọt. Dự án được phát triển tuân thủ nghiêm ngặt mô hình kiến trúc **MVP (Model - View - Presenter)**, mang lại khả năng phân tách trách nhiệm tối đa, vận hành mượt mà và dễ dàng bảo trì mở rộng.
 
 ---
 
@@ -79,7 +102,7 @@ Tạo tệp cấu hình kết nối database cục bộ cho dự án:
 2. Nhập các thông tin kết nối CSDL Oracle của bạn vào tệp tin vừa tạo:
    ```properties
    db.url=jdbc:oracle:thin:@localhost:1521/XEPDB1
-   db.username=TÊN_TÀI_KHOẢN_ORACLE
+   db.user=TÊN_TÀI_KHOẢN_ORACLE
    db.password=MẬT_KHẨU_TÀI_KHOẢN_ORACLE
    ```
 > ⚠️ **LƯU Ý QUAN TRỌNG:** Tệp tin `application.properties` này đã được cấu hình ẩn trong `.gitignore` để tránh bị lộ mật khẩu cá nhân lên GitHub. Bạn **bắt buộc** phải tự tay tạo tệp tin này trước khi chạy phần mềm.
@@ -156,8 +179,8 @@ IS-System-Development/
 
 <div align="center">
 
-### 🏆 Đội Ngũ Phát Triển H3K
-Được thực hiện với tất cả tâm huyết và sự chỉn chu bởi **H3K Team**
+### 🏆 Đội Ngũ Phát Triển 3K
+Được thực hiện với tất cả tâm huyết và sự chỉn chu bởi **3K Team**
 *Dự án thuộc Học phần Phát triển Hệ thống Thông tin — Năm học 2026*
 
 </div>

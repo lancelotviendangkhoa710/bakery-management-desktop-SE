@@ -41,7 +41,7 @@ public class App extends Application {
             bgImageView.fitHeightProperty().bind(scene.heightProperty());
         }
 
-        primaryStage.setTitle("H3K Bakery - Đăng nhập");
+        primaryStage.setTitle("3K Bakery - Đăng nhập");
         primaryStage.setResizable(true);
         primaryStage.setMinWidth(900);
         primaryStage.setMinHeight(620);
@@ -53,7 +53,7 @@ public class App extends Application {
         primaryStage.setOnCloseRequest(event -> {
             Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
             confirm.setTitle("Thoát ứng dụng");
-            confirm.setHeaderText("Bạn có chắc muốn thoát H3K Bakery?");
+            confirm.setHeaderText("Bạn có chắc muốn thoát 3K Bakery?");
             confirm.setContentText("Mọi dữ liệu đang nhập chưa lưu sẽ bị mất.");
             DialogHelper.applyBakeryTheme(confirm);
             Optional<ButtonType> result = confirm.showAndWait();

@@ -2,7 +2,7 @@
 <!DOCTYPE jasperReport PUBLIC "-//JasperReports//DTD Report Design//EN"
         "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
 
-<!-- Phiếu xuất kho H3K Bakery -->
+<!-- Phiếu xuất kho 3K Bakery -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
@@ -59,14 +59,14 @@
                 <textElement textAlignment="Left" verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="16" isBold="true"/>
                 </textElement>
-                <text><![CDATA[🍞  H3K BAKERY — PHIẾU XUẤT KHO]]></text>
+                <text><![CDATA[🍞  3K BAKERY — PHIẾU XUẤT KHO]]></text>
             </staticText>
             <staticText>
                 <reportElement x="10" y="34" width="515" height="20" forecolor="#FFEEDD" uuid="bfa5cd99-6bcf-4c72-a970-a1292794260c"/>
                 <textElement textAlignment="Left" verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="9" isItalic="true"/>
                 </textElement>
-                <text><![CDATA[Chứng từ xuất kho nguyên liệu / sản phẩm — Nội bộ H3K Bakery]]></text>
+                <text><![CDATA[Chứng từ xuất kho nguyên liệu / sản phẩm — Nội bộ 3K Bakery]]></text>
             </staticText>
 
             <!-- Đường kẻ -->
@@ -262,7 +262,7 @@
             <staticText>
                 <reportElement x="0" y="4" width="267" height="16" forecolor="#A8A29E" uuid="8878fbc8-3f31-4b18-891b-90b1d01e1784"/>
                 <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="8"/></textElement>
-                <text><![CDATA[H3K Bakery Management System — Phiếu xuất kho]]></text>
+                <text><![CDATA[3K Bakery Management System — Phiếu xuất kho]]></text>
             </staticText>
             <textField>
                 <reportElement x="268" y="4" width="267" height="16" forecolor="#A8A29E" uuid="ed53e01d-c1c1-498f-ba67-6a8019085cc0"/>

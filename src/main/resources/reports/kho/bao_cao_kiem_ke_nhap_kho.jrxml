@@ -194,7 +194,7 @@
                 <textElement textAlignment="Left" verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="13" isBold="true"/>
                 </textElement>
-                <text><![CDATA[H3K BAKERY — BÁO CÁO PHIẾU NHẬP KHO]]></text>
+                <text><![CDATA[3K BAKERY — BÁO CÁO PHIẾU NHẬP KHO]]></text>
             </staticText>
             <staticText>
                 <reportElement x="10" y="32" width="515" height="16"
@@ -434,7 +434,7 @@
                 <textElement verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="7"/>
                 </textElement>
-                <text><![CDATA[H3K Bakery Management System — Báo cáo phiếu nhập kho]]></text>
+                <text><![CDATA[3K Bakery Management System — Báo cáo phiếu nhập kho]]></text>
             </staticText>
             <textField isBlankWhenNull="true">
                 <reportElement x="268" y="4" width="267" height="14" forecolor="#999999"

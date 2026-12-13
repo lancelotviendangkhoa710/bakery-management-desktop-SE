@@ -29,7 +29,7 @@
                         <Label text="Xin chào, " styleClass="dash-banner-title"/>
                         <Label fx:id="lblBannerName" text="user name" styleClass="dash-banner-title-name"/>
                     </HBox>
-                    <Label text="Chào mừng bạn quay lại với hệ thống quản lý tiệm bánh H3K!"
+                    <Label text="Chào mừng bạn quay lại với hệ thống quản lý tiệm bánh 3K!"
                            styleClass="dash-banner-sub" wrapText="true" maxWidth="480"/>
                     <!-- KPI mini row -->
                     <HBox spacing="16" alignment="CENTER_LEFT">

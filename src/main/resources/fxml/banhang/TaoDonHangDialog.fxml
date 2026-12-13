@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.geometry.*?>
-<?import javafx.scene.image.*?>
+<?import javafx.scene.web.WebView?>
 
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
@@ -185,8 +185,8 @@
                         <VBox fx:id="panelQR" spacing="8" visible="false" alignment="CENTER">
                             <Label text="QUÉT MÃ ĐỂ THANH TOÁN" styleClass="lbl-small-bold"
                                    style="-fx-text-fill: #78350F;"/>
-                            <ImageView fx:id="imgQR" fitWidth="160" fitHeight="160"
-                                       preserveRatio="true"/>
+                            <WebView fx:id="imgQR" minWidth="160" minHeight="160"
+                                     maxWidth="160" maxHeight="160" contextMenuEnabled="false"/>
                             <Label fx:id="lblQRAmount" text="" styleClass="lbl-primary"/>
                         </VBox>
                     </StackPane>

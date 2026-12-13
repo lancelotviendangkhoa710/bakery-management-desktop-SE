@@ -2,7 +2,7 @@
 <!DOCTYPE jasperReport PUBLIC "-//JasperReports//DTD Report Design//EN"
         "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
 
-<!-- Báo cáo kinh doanh H3K Bakery — template JasperReports -->
+<!-- Báo cáo kinh doanh 3K Bakery — template JasperReports -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
@@ -77,7 +77,7 @@
                 <textElement textAlignment="Center" verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="20" isBold="true"/>
                 </textElement>
-                <text><![CDATA[🍞  H3K BAKERY — HỆ THỐNG QUẢN LÝ TIỆM BÁNH]]></text>
+                <text><![CDATA[🍞  3K BAKERY — HỆ THỐNG QUẢN LÝ TIỆM BÁNH]]></text>
             </staticText>
 
             <!-- Tiêu đề báo cáo -->
@@ -371,7 +371,7 @@
                 <textElement verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="8"/>
                 </textElement>
-                <text><![CDATA[H3K Bakery Management System — Tài liệu nội bộ]]></text>
+                <text><![CDATA[3K Bakery Management System — Tài liệu nội bộ]]></text>
             </staticText>
             <textField>
                 <reportElement x="268" y="4" width="267" height="16" forecolor="#A8A29E" uuid="305c7d42-b2cc-495c-abe0-01bd841cfa69"/>

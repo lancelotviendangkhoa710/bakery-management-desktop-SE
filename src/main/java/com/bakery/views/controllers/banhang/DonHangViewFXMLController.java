@@ -133,7 +133,7 @@ public class DonHangViewFXMLController extends BaseController implements IDonHan
             javafx.scene.Parent root = loader.load();
 
             javafx.stage.Stage dialog = new javafx.stage.Stage();
-            dialog.setTitle("H3K Bakery - Mở ca làm việc");
+            dialog.setTitle("3K Bakery - Mở ca làm việc");
             javafx.scene.Scene scene = new javafx.scene.Scene(root);
             java.net.URL cssUrl = getClass().getResource("/css/bakery.css");
             if (cssUrl != null) scene.getStylesheets().add(cssUrl.toExternalForm());

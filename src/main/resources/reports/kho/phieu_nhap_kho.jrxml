@@ -2,7 +2,7 @@
 <!DOCTYPE jasperReport PUBLIC "-//JasperReports//DTD Report Design//EN"
         "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
 
-<!-- Phiếu nhập kho H3K Bakery -->
+<!-- Phiếu nhập kho 3K Bakery -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
@@ -62,14 +62,14 @@
                 <textElement textAlignment="Left" verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="16" isBold="true"/>
                 </textElement>
-                <text><![CDATA[🍞  H3K BAKERY — PHIẾU NHẬP KHO]]></text>
+                <text><![CDATA[🍞  3K BAKERY — PHIẾU NHẬP KHO]]></text>
             </staticText>
             <staticText>
                 <reportElement x="10" y="34" width="515" height="20" forecolor="#CCE4FF" uuid="4f013710-a643-4233-9111-7d7b2daca8e7"/>
                 <textElement textAlignment="Left" verticalAlignment="Middle">
                     <font fontName="DejaVu Sans" size="9" isItalic="true"/>
                 </textElement>
-                <text><![CDATA[Chứng từ nhập kho nguyên liệu — Nội bộ H3K Bakery]]></text>
+                <text><![CDATA[Chứng từ nhập kho nguyên liệu — Nội bộ 3K Bakery]]></text>
             </staticText>
 
             <!-- Đường kẻ -->
@@ -265,7 +265,7 @@
             <staticText>
                 <reportElement x="0" y="4" width="267" height="16" forecolor="#A8A29E" uuid="04d52315-0ca1-44b1-9706-7a2fb39a9714"/>
                 <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="8"/></textElement>
-                <text><![CDATA[H3K Bakery Management System — Phiếu nhập kho]]></text>
+                <text><![CDATA[3K Bakery Management System — Phiếu nhập kho]]></text>
             </staticText>
             <textField>
                 <reportElement x="268" y="4" width="267" height="16" forecolor="#A8A29E" uuid="2f283009-e4d9-42ce-8d90-185bd573167d"/>

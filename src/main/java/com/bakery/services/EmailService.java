@@ -42,7 +42,7 @@ public class EmailService {
 
             senderEmail = cfg.getProperty("mail.sender.email");
             senderPassword = cfg.getProperty("mail.sender.password");
-            senderName = cfg.getProperty("mail.sender.name", "H3K BAKERY SYSTEM");
+            senderName = cfg.getProperty("mail.sender.name", "3K BAKERY SYSTEM");
             otpSubject = cfg.getProperty("mail.otp.subject", "Verify OTP code to reset password");
             otpExpireMinutes = Integer.parseInt(cfg.getProperty("mail.otp.expire.minutes", "10"));
 
@@ -95,8 +95,8 @@ public class EmailService {
         return """
                 <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #FDF8F2; border-radius: 12px; border: 1px solid #E8D5B0;">
                     <div style="text-align: center; margin-bottom: 24px;">
-                        <h1 style="color: #D85A30; font-size: 28px; margin: 0;">H3K</h1>
-                        <p style="color: #8B7355; font-size: 13px; margin: 4px 0 0;">La Boulangerie H3K</p>
+                        <h1 style="color: #D85A30; font-size: 28px; margin: 0;">3K</h1>
+                        <p style="color: #8B7355; font-size: 13px; margin: 4px 0 0;">La Boulangerie 3K</p>
                     </div>
                     <h2 style="color: #2C2C2A; font-size: 18px; margin-bottom: 8px;">Đặt lại mật khẩu</h2>
                     <p style="color: #5C5C5A; font-size: 14px; line-height: 1.6;">

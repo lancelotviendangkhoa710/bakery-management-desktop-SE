@@ -337,7 +337,7 @@ public class DoiSoatDongCaViewFXMLController extends BaseController implements I
                     URL css = getClass().getResource("/css/bakery.css");
                     if (css != null)
                         scene.getStylesheets().add(css.toExternalForm());
-                    owner.setTitle("H3K Bakery - Đăng nhập");
+                    owner.setTitle("3K Bakery - Đăng nhập");
                     owner.setScene(scene);
                     owner.setResizable(false);
                     owner.centerOnScreen();

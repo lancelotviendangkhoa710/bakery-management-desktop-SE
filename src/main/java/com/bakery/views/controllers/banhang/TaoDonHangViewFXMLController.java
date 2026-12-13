@@ -15,8 +15,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
+import javafx.scene.web.WebView;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -64,7 +63,7 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
     @FXML private TextField txtKhachDua;
     @FXML private Label lblTienThua;
     @FXML private VBox panelQR;
-    @FXML private ImageView imgQR;
+    @FXML private WebView imgQR;
     @FXML private Label lblQRAmount;
 
     @FXML private VBox panelPreorder;
@@ -422,7 +421,7 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
             }
 
             Stage dialog = new Stage();
-            dialog.setTitle(kh == null ? "H3K Bakery - Thêm Khách Hàng" : "H3K Bakery - Sửa Khách Hàng");
+            dialog.setTitle(kh == null ? "3K Bakery - Thêm Khách Hàng" : "3K Bakery - Sửa Khách Hàng");
             dialog.setScene(scene);
             dialog.initModality(Modality.APPLICATION_MODAL);
             dialog.initOwner(lblKhachInfo.getScene().getWindow());
@@ -628,20 +627,21 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
             }
         } else {
             lblQRAmount.setText(dinhDangTien(amountToPay));
-            imgQR.setImage(taoQrImage(amountToPay, "DonHang"));
+            imgQR.getEngine().loadContent(taoQrImage(amountToPay, "DonHang"));
         }
     }
 
-    private Image taoQrImage(double amount, String orderId) {
+    private String taoQrImage(double amount, String orderId) {
         try {
             String qrUrl = QRGenerator.generateDefaultQRUrl(amount, orderId);
             if (qrUrl == null || qrUrl.isBlank()) {
-                return null;
+                return "";
             }
-            return new Image(qrUrl, true);
+            return "<html><body marginwidth=\"0\" marginheight=\"0\"><img width=\"160\" height=\"160\" src=\""
+                    + qrUrl.replace("&", "&amp;") + "\"></body></html>";
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Loi tao ma QR thanh toan", e);
-            return null;
+            return "";
         }
     }
 

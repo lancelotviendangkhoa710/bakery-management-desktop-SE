@@ -271,8 +271,8 @@ public class QuanLyLoaiThuChiViewFXMLController extends BaseController {
 
             Stage stage = new Stage();
             stage.setTitle(existing == null
-                    ? "H3K Bakery — Thêm hạng mục mới"
-                    : "H3K Bakery — Sửa hạng mục");
+                    ? "3K Bakery — Thêm hạng mục mới"
+                    : "3K Bakery — Sửa hạng mục");
             stage.setScene(scene);
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.initOwner(tblLoaiThuChi.getScene().getWindow());

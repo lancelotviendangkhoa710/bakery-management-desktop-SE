@@ -1,5 +1,5 @@
     -- Procedure tạo đơn hàng (Two-Phase SERIALIZABLE)
-    -- Phase 1: Snapshot giá + tồn kho → cache → delay → COMMIT
+    -- Phase 1: Snapshot giá + tồn kho → cache → COMMIT
     -- Phase 2: Ghi đơn + tự trừ kho bằng snapshot (Lost Update demo)
 
     CREATE OR REPLACE PROCEDURE PROC_TAODONHANG(
@@ -37,6 +37,10 @@
         V_TONGTIEN    NUMBER := 0;
         V_TONKHO      NUMBER := 0;
         V_TENSP       NVARCHAR2(200);
+        V_NGAYLAP     TIMESTAMP;
+        V_NGAYNHAN    TIMESTAMP;
+        V_DONHOANTHANH NUMBER := 0;
+        V_COBANHTUYCHINH BOOLEAN := FALSE;
     BEGIN
 
 
@@ -116,12 +120,7 @@
                 END IF;
             END LOOP;
 
-        -- [DELAY] Tạo thời gian để:
-        -- • NRR demo: Quản lý kịp UPDATE giá + COMMIT ở session khác
-        -- • Lost Update demo: Thu ngân 2 kịp bắt đầu procedure
-        DBMS_SESSION.SLEEP(3);
-
-        -- [DEMO Non-repeatable Read] Đọc lại GIABAN sau delay → GHI ĐÈ V_TAB(I).DONGIA
+        -- [DEMO Non-repeatable Read] Đọc lại GIABAN → GHI ĐÈ V_TAB(I).DONGIA
         -- • READ COMMITTED: đọc giá MỚI → INSERT giá mới → BUG NRR hiện trong đơn
         -- • SERIALIZABLE: đọc giá CŨ (snapshot) → INSERT giá cũ
         FOR I IN 1..V_TAB.COUNT LOOP
@@ -136,8 +135,21 @@
 
 
         -- 3. Insert Đơn Hàng
-        INSERT INTO DONDATHANG (NGAYGIONHANBANH, MAKH, MANV_LAP, MATRANGTHAI, TONGTIENHDBAN, TIENDACOC, HINHTHUCNHAN, DIACHIGIAO)
-        VALUES (P_NGAYGIONHANBANH, P_MAKH, P_MANV_LAP, P_MATRANGTHAI, 0, 0, P_HINHTHUCNHAN, P_DIACHIGIAO)
+        V_NGAYLAP := LOCALTIMESTAMP;
+        V_NGAYNHAN := P_NGAYGIONHANBANH;
+        SELECT COUNT(*) INTO V_DONHOANTHANH FROM TRANGTHAIDON
+        WHERE MATRANGTHAI = P_MATRANGTHAI AND TENTRANGTHAI = N'Hoàn thành';
+        FOR I IN 1..V_TAB.COUNT LOOP
+            IF LOWER(NVL(V_TAB(I).IS_CUSTOM, 'false')) = 'true' THEN
+                V_COBANHTUYCHINH := TRUE;
+            END IF;
+        END LOOP;
+        -- Bán tại quầy nhận ngay; dùng chung đồng hồ DB.
+        IF P_HINHTHUCNHAN = 1 AND V_DONHOANTHANH = 1 AND NOT V_COBANHTUYCHINH THEN
+            V_NGAYNHAN := GREATEST(P_NGAYGIONHANBANH, V_NGAYLAP);
+        END IF;
+        INSERT INTO DONDATHANG (NGAYLAP, NGAYGIONHANBANH, MAKH, MANV_LAP, MATRANGTHAI, TONGTIENHDBAN, TIENDACOC, HINHTHUCNHAN, DIACHIGIAO)
+        VALUES (V_NGAYLAP, V_NGAYNHAN, P_MAKH, P_MANV_LAP, P_MATRANGTHAI, 0, 0, P_HINHTHUCNHAN, P_DIACHIGIAO)
         RETURNING MADON INTO P_MADON_OUT;
 
         -- 4. Insert chi tiết 
@@ -164,7 +176,6 @@
             END IF;
         END LOOP;
         PKG_ERROR_CODES.G_SKIP_STOCK_TRIGGER := FALSE;
-        DBMS_SESSION.SLEEP(2);
 
         FOR I IN 1..V_TAB.COUNT LOOP
             IF LOWER(NVL(V_TAB(I).IS_CUSTOM, 'false')) = 'false' THEN

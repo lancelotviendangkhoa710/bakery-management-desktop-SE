@@ -265,18 +265,18 @@ public class PhanQuyenService {
      */
     public String layTieuDeTrangChu(NhanVienDTO nhanVien) {
         if (laAdmin(nhanVien) || laQuanLy(nhanVien)) {
-            return "H3K Bakery - He Thong Quan Ly";
+            return "3K Bakery - He Thong Quan Ly";
         }
         if (laThuNgan(nhanVien)) {
-            return "H3K Bakery - Thu Ngan";
+            return "3K Bakery - Thu Ngan";
         }
         if (laThoBep(nhanVien)) {
-            return "H3K Bakery - Tho Bep";
+            return "3K Bakery - Tho Bep";
         }
         if (laThuKho(nhanVien)) {
-            return "H3K Bakery - Thu Kho";
+            return "3K Bakery - Thu Kho";
         }
-        return "H3K Bakery - He Thong Quan Ly";
+        return "3K Bakery - He Thong Quan Ly";
     }
 
     public Set<SystemModule> layModulesDuocCap(NhanVienDTO nhanVien) {
