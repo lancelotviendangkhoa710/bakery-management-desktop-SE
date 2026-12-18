@@ -1,0 +1,22 @@
+[
+  {
+    "maNL": 0,
+    "tenNL": "Bột mì",
+    "xuatXu": "Việt Nam",
+    "maDVT": 5,
+    "soLuong": 20,
+    "donGia": 25000,
+    "ngaySanXuat": "2026-12-01",
+    "hanSuDung": "2027-06-01"
+  },
+  {
+    "maNL": 0,
+    "tenNL": "Đường",
+    "xuatXu": "Việt Nam",
+    "maDVT": 5,
+    "soLuong": 10,
+    "donGia": 22000,
+    "ngaySanXuat": "2026-12-01",
+    "hanSuDung": "2027-06-01"
+  }
+]

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bakery.views.controllers.nhansu.MaTranPhanQuyenViewFXMLController"
+      spacing="0" styleClass="bg-app">
+
+    <padding>
+        <Insets top="24" right="32" bottom="24" left="32"/>
+    </padding>
+
+    <!-- Header -->
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <VBox spacing="4">
+            <Label text="Phân quyền hệ thống" styleClass="lbl-title-screen"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="↺ Làm mới" onAction="#onRefresh" styleClass="btn-secondary"/>
+    </HBox>
+
+    <VBox>
+        <padding><Insets top="12" bottom="12"/></padding>
+        <Separator/>
+    </VBox>
+
+
+    <!-- Toolbar: Tìm kiếm + Lưu -->
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <TextField fx:id="txtTimNhanVien" promptText="Tìm nhân viên..." prefWidth="260"/>
+        <Button text="🔍 Tìm" onAction="#onTimKiemNhanVien" styleClass="btn-secondary"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="💾 Lưu thay đổi" onAction="#onLuuPhanVaiTro" styleClass="btn-success"/>
+    </HBox>
+
+    <!-- Ma trận Nhân viên × Vai trò -->
+    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+        <ScrollPane fx:id="scrollMatrix" fitToWidth="true" VBox.vgrow="ALWAYS"
+                    style="-fx-background-color: transparent; -fx-background: transparent;"/>
+    </VBox>
+
+    <Label fx:id="lblStatusVaiTro" text="Đang tải..." styleClass="lbl-small-bold"/>
+
+</VBox>
