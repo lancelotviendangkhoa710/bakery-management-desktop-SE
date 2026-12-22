@@ -15,7 +15,7 @@ build-check/
 .settings/
 
 # Sensitive / Environment
-src/main/java/com/bakery/utils/DBConnect.java
+*.class
 src/main/resources/application.properties
 src/main/resources/email.properties
 *.env
