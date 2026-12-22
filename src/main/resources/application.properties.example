@@ -1,0 +1,4 @@
+# Copy to application.properties and fill in local credentials.
+db.url=jdbc:oracle:thin:@localhost:1521/YOUR_SERVICE_NAME
+db.user=
+db.password=

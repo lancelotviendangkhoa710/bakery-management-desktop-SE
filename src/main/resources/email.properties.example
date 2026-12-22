@@ -1,0 +1,12 @@
+# Copy to email.properties for password-reset email. Never commit credentials.
+mail.smtp.host=smtp.gmail.com
+mail.smtp.port=587
+mail.smtp.auth=true
+mail.smtp.starttls.enable=true
+mail.smtp.connectiontimeout=5000
+mail.smtp.timeout=5000
+mail.sender.email=
+mail.sender.password=
+mail.sender.name=3K BAKERY SYSTEM
+mail.otp.subject=Verify OTP code to reset password
+mail.otp.expire.minutes=10

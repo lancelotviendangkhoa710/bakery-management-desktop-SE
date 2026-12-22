@@ -61,15 +61,22 @@ The script selects an installed Adoptium JDK 21 when available, starts the exist
 
 ### Run with an existing Oracle database
 
-Configure `src/main/resources/application.properties` for your database:
+A fresh clone can compile without database or email credentials:
 
-```properties
-db.url=jdbc:oracle:thin:@localhost:1521/YOUR_SERVICE_NAME
-db.user=YOUR_DATABASE_USER
-db.password=YOUR_DATABASE_PASSWORD
+```bash
+mvn clean compile
 ```
 
-The restored demo uses `FREEPDB1` on `localhost:1521`. Keep local credentials out of commits: this repository currently tracks `application.properties`, so adding it to `.gitignore` alone does not prevent Git from tracking changes to that file.
+Before running, copy the versioned configuration templates and fill in your own values:
+
+```powershell
+Copy-Item src/main/resources/application.properties.example src/main/resources/application.properties
+Copy-Item src/main/resources/email.properties.example src/main/resources/email.properties
+```
+
+Set `db.url`, `db.user`, and `db.password` in `application.properties`. The URL uses the Oracle service format `jdbc:oracle:thin:@localhost:1521/YOUR_SERVICE_NAME`; the restored demo uses `FREEPDB1`. Database settings can also be supplied using `BAKERY_DB_URL`, `BAKERY_DB_USER`, and `BAKERY_DB_PASSWORD` environment variables, which take precedence over the file. Missing or blank database settings produce a configuration error; there are no built-in credentials.
+
+For password-reset email, set `mail.sender.email` and `mail.sender.password` in `email.properties` and adjust the SMTP server settings for your provider. Both local `.properties` files are ignored by Git; commit only the `.example` templates. `DBConnect.java` is versioned source, and compiled `.class` files are ignored.
 
 With the database available and the schema installed, run from the project root:
 
