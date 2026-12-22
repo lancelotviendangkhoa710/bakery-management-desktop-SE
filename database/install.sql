@@ -3,6 +3,9 @@
 -- ============================================================
 -- Chạy file này 1 lần duy nhất để tạo toàn bộ cấu trúc DB.
 -- Yêu cầu: Oracle Database 19c+, kết nối bằng SQL*Plus hoặc SQLcl
+-- File UTF-8: đặt NLS_LANG=.AL32UTF8 trước khi khởi động SQL*Plus.
+-- PowerShell: $env:NLS_LANG = '.AL32UTF8'
+-- Docker: docker exec -e NLS_LANG=.AL32UTF8 -w <database-dir> ...
 --
 -- Cách dùng (SQL*Plus):
 --   sqlplus USERNAME/PASSWORD@HOSTNAME:1521/SERVICE_NAME @install.sql
@@ -10,6 +13,10 @@
 -- Cách dùng (SQLcl):
 --   sql USERNAME/PASSWORD@HOSTNAME:1521/SERVICE_NAME @install.sql
 -- ============================================================
+
+SET DEFINE OFF
+SET SQLBLANKLINES ON
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 PROMPT ============================================================
 PROMPT  H3K Bakery — Bắt đầu cài đặt cơ sở dữ liệu
@@ -23,6 +30,7 @@ PROMPT [1/6] Tạo bảng...
 @@01_tables/04_order.sql
 @@01_tables/05_finance.sql
 @@01_tables/06_batch_allocation.sql
+@@01_tables/07_deposit_ledger.sql
 
 -- ── BƯỚC 2: Ràng buộc & Package lỗi ─────────────────────────
 PROMPT [2/6] Tạo ràng buộc và package lỗi...

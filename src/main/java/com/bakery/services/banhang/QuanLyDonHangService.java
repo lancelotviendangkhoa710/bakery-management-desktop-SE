@@ -148,7 +148,7 @@ public class QuanLyDonHangService {
 
     /** Hủy đơn và hoàn kho sau khi kiểm tra trạng thái cho phép hủy. */
     public void huyDonVaHoanCoc(int maDon, String lyDoHuy, int maNvCapNhat,
-            String tenTrangThaiHienTai, double refundAmount, int maCa) throws Exception {
+            String tenTrangThaiHienTai, double refundAmount, int maCa, int maPTTTHoan) throws Exception {
         if (maDon <= 0)
             throw new IllegalArgumentException("Mã đơn hủy sai định dạng.");
         if (maNvCapNhat <= 0)
@@ -159,7 +159,7 @@ public class QuanLyDonHangService {
             throw new IllegalStateException("Đơn hàng đang ở trạng thái không cho phép hủy.");
 
         try {
-            donHangDAO.huyDonVaHoanKho(maDon, lyDoHuy.trim(), maNvCapNhat, refundAmount, maCa);
+            donHangDAO.huyDonVaHoanKho(maDon, lyDoHuy.trim(), maNvCapNhat, refundAmount, maCa, maPTTTHoan);
         } catch (SQLException e) {
             throw new Exception("Hủy đơn thất bại: " + e.getMessage(), e);
         }

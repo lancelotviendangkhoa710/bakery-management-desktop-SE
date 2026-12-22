@@ -631,7 +631,7 @@ public class DonHangPresenter {
         javafx.concurrent.Task<Void> taskHuy = new javafx.concurrent.Task<>() {
             @Override
             protected Void call() throws Exception {
-                orderService.huyDonVaHoanCoc(maDon, lyDoHuy, maNvHienTai, tenTrangThai, soTienHoan, maCa);
+                orderService.huyDonVaHoanCoc(maDon, lyDoHuy, maNvHienTai, tenTrangThai, soTienHoan, maCa, req.hinhThucHoanTien());
                 return null;
             }
         };

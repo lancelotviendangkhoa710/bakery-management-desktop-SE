@@ -136,14 +136,28 @@ public class DonHangService {
     }
 
     public void huyDonVaHoanCoc(int maDon, String lyDoHuy, int maNvCapNhat, String tenTrangThaiHienTai,
-            double refundAmount, int maCa)
+            double refundAmount, int maCa, String hinhThucHoanTien)
             throws Exception {
         // Guard: đơn đang sản xuất không được hủy
         if ("\u0110ang s\u1ea3n xu\u1ea5t".equalsIgnoreCase(tenTrangThaiHienTai)) {
             throw new Exception("Kh\u00f4ng th\u1ec3 h\u1ee7y \u0111\u01a1n #" + maDon
                     + " v\u00ec \u0111\u01a1n \u0111ang trong qu\u00e1 tr\u00ecnh s\u1ea3n xu\u1ea5t.");
         }
-        donHangService.huyDonVaHoanCoc(maDon, lyDoHuy, maNvCapNhat, tenTrangThaiHienTai, refundAmount, maCa);
+        if (!Double.isFinite(refundAmount) || refundAmount < 0) {
+            throw new IllegalArgumentException("Số tiền hoàn không hợp lệ.");
+        }
+        int maPTTTHoan = 0;
+        if (refundAmount > 0) {
+            if (!"Tiền mặt".equals(hinhThucHoanTien) && !"Chuyển khoản".equals(hinhThucHoanTien)) {
+                throw new IllegalArgumentException("Vui lòng chọn phương thức hoàn tiền hợp lệ.");
+            }
+            maPTTTHoan = layMaPTTTTheoHinhThuc(hinhThucHoanTien);
+            if (maPTTTHoan <= 0) {
+                throw new IllegalStateException("Không tìm thấy phương thức hoàn tiền trong hệ thống.");
+            }
+        }
+        donHangService.huyDonVaHoanCoc(maDon, lyDoHuy, maNvCapNhat, tenTrangThaiHienTai,
+                refundAmount, maCa, maPTTTHoan);
     }
 
     /** Hủy hóa đơn bán lẻ đã hoàn thành — hoàn kho, không hoàn tiền mặt. */

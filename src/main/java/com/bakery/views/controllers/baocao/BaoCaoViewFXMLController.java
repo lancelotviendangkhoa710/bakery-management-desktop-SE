@@ -76,7 +76,8 @@ public class BaoCaoViewFXMLController extends BaseController {
 
     @FXML
     public void initialize() {
-        setupLoiNhuanSanPhamTableColumns();
+        // Chỉ hiển thị dòng tiền; chưa phân bổ cọc/hoàn theo sản phẩm.
+        if (tabPaneBaoCao != null) tabPaneBaoCao.getTabs().remove(tabLoiNhuanSanPham);
         setupFilters();
         refreshData();
         if (tabPaneBaoCao != null && tabThongKeKinhDoanh != null) {
@@ -121,16 +122,6 @@ public class BaoCaoViewFXMLController extends BaseController {
             capNhatBieuDoTheoThang(namHienTai);
         }
 
-        // ── Biểu đồ lợi nhuận ──────────────────────────────────────────────
-        if (cbNamBieuDoLoiNhuan != null) {
-            for (int y = namHienTai; y >= namHienTai - 4; y--)
-                cbNamBieuDoLoiNhuan.getItems().add(y);
-            cbNamBieuDoLoiNhuan.setValue(namHienTai);
-            cbNamBieuDoLoiNhuan.valueProperty().addListener((obs, oldY, newY) -> {
-                if (newY != null) capNhatBieuDoLoiNhuanTheoThang(newY);
-            });
-            capNhatBieuDoLoiNhuanTheoThang(namHienTai);
-        }
     }
 
     /**
@@ -143,7 +134,7 @@ public class BaoCaoViewFXMLController extends BaseController {
             try {
                 Map<String, Double> data = thongKeService.getDoanhThu12ThangTrongNam(nam);
                 XYChart.Series<String, Number> series = new XYChart.Series<>();
-                series.setName("Doanh thu " + nam);
+                series.setName("Thu ròng " + nam);
                 for (Map.Entry<String, Double> entry : data.entrySet()) {
                     series.getData().add(new XYChart.Data<>(entry.getKey(), entry.getValue()));
                 }
@@ -258,21 +249,17 @@ public class BaoCaoViewFXMLController extends BaseController {
             }
 
             double doanhThu = thongKeService.getDoanhThu(loai, giaTri);
-            double giaVon   = thongKeService.getGiaVon(loai, giaTri);
-            double loiNhuan = doanhThu - giaVon;
             int tongDon      = thongKeService.getTongDon(loai, giaTri);
             int khachTichDiem = thongKeService.getKhachTichDiem(loai, giaTri);
             lblDoanhThu.setText(String.format("%,.0fđ", doanhThu));
-            lblLoiNhuan.setText(String.format("%,.0fđ", loiNhuan));
             if (lblTongDon   != null) lblTongDon.setText(String.valueOf(tongDon));
             if (lblKhachHang != null) lblKhachHang.setText(String.valueOf(khachTichDiem));
 
             updateChart(loai, giaTri);
-            updateCategoryCharts(loai, giaTri);
-            updateTable(loai, giaTri);
             loadTopSellers();
-            updateLoiNhuanSanPhamTable(loai, giaTri);
         } catch (Exception e) {
+            lblDoanhThu.setText("—");
+            revenueChart.getData().clear();
             hienThiCanhBao("Lỗi tải dữ liệu", "Không thể tải dữ liệu báo cáo: " + e.getMessage());
         }
     }
@@ -350,7 +337,7 @@ public class BaoCaoViewFXMLController extends BaseController {
             case "MONTH"   -> "Theo ngày (" + giaTri + ")";
             case "QUARTER" -> "Theo tháng (Q" + giaTri + ")";
             case "YEAR"    -> "Theo tháng (" + giaTri + ")";
-            default        -> "Doanh Thu";
+            default        -> "Thu ròng";
         };
         series.setName(seriesLabel);
         for (Map.Entry<String, Double> entry : chartData.entrySet()) {

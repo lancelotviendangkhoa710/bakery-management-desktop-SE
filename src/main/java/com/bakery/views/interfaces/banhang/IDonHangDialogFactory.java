@@ -64,10 +64,11 @@ public interface IDonHangDialogFactory {
     record YeuCauHuyDonHang(
             boolean confirmed,      // true nếu người dùng bấm Xác nhận hủy
             String reason,          // Lý do hủy đơn
-            double refundAmount     // Số tiền hoàn trả cho khách (nếu có)
+            double refundAmount,    // Số tiền hoàn trả cho khách (nếu có)
+            String hinhThucHoanTien
     ) {
         public static YeuCauHuyDonHang cancelled() {
-            return new YeuCauHuyDonHang(false, "", 0);
+            return new YeuCauHuyDonHang(false, "", 0, null);
         }
     }
 

@@ -195,17 +195,19 @@
         SET TIENDACOC = NVL(P_TIENDACOC, 0)
         WHERE MADON = P_MADON_OUT;
 
-        -- 5. Thu cọc tiền mặt cùng giao dịch với đơn và tồn kho.
+        -- 5. Ghi sổ cọc và thu tiền mặt cùng giao dịch với đơn và tồn kho.
         IF NVL(P_TIENDACOC, 0) > 0 THEN
             SELECT TENPTTT INTO V_TENPTTT
             FROM PHUONGTHUCTT
             WHERE MAPTTT = P_MAPTTT AND THOIDIEMXOA IS NULL;
 
+            SELECT MACA INTO V_MACA FROM CALAMVIEC
+            WHERE MACA = P_MACA AND THOIGIANDONGCA IS NULL FOR UPDATE;
+            INSERT INTO GIAODICHCOCHOAN (MADON, MACA, MAPTTT, MANV, LOAIGD, SOTIEN)
+            VALUES (P_MADON_OUT, V_MACA, P_MAPTTT, P_MANV_LAP, 'THU_COC', P_TIENDACOC);
+
             IF UPPER(V_TENPTTT) LIKE N'%TIỀN MẶT%'
                OR UPPER(V_TENPTTT) LIKE '%TIEN MAT%' THEN
-                SELECT MACA INTO V_MACA FROM CALAMVIEC
-                WHERE MACA = P_MACA AND THOIGIANDONGCA IS NULL
-                FOR UPDATE;
 
                 SELECT MIN(MALOAITHUCHI) INTO V_MALOAITHUCHI
                 FROM LOAITHUCHI
@@ -217,8 +219,8 @@
                     RETURNING MALOAITHUCHI INTO V_MALOAITHUCHI;
                 END IF;
 
-                INSERT INTO PHIEUTHUCHI (MALOAITHUCHI, SOTIEN, MANV, MAHD, MACA, GHICHU)
-                VALUES (V_MALOAITHUCHI, P_TIENDACOC, P_MANV_LAP, NULL, V_MACA,
+                INSERT INTO PHIEUTHUCHI (MALOAITHUCHI, SOTIEN, MANV, MAHD, MACA, MAPTTT, GHICHU)
+                VALUES (V_MALOAITHUCHI, P_TIENDACOC, P_MANV_LAP, NULL, V_MACA, P_MAPTTT,
                         N'Thu cọc đơn hàng #' || P_MADON_OUT);
             END IF;
         END IF;
@@ -249,7 +251,8 @@
         P_LYDOHUY   IN NVARCHAR2,
         P_MANV      IN NHANVIEN.MANV%TYPE,
         P_SOTIENHOANTIEN IN NUMBER,
-        P_MACA      IN CALAMVIEC.MACA%TYPE
+        P_MACA      IN CALAMVIEC.MACA%TYPE,
+        P_MAPTTT    IN PHUONGTHUCTT.MAPTTT%TYPE DEFAULT NULL
     )
     IS
         V_MATRANGTHAI_HUY   NUMBER;
@@ -259,6 +262,7 @@
         V_TIENDACOC         DONDATHANG.TIENDACOC%TYPE;
         V_TONGPHANBO NUMBER;
         V_MACA             CALAMVIEC.MACA%TYPE;
+        V_TENPTTT_HOAN     PHUONGTHUCTT.TENPTTT%TYPE;
     BEGIN
         -- Khóa đơn để không hoàn kho và tiền cọc hai lần khi hủy đồng thời.
         SELECT MATRANGTHAI, NVL(TIENDACOC, 0)
@@ -274,6 +278,11 @@
             RAISE_APPLICATION_ERROR(PKG_ERROR_CODES.ERR_HUY_DON, N'Tiền hoàn phải từ 0 đến số tiền đã cọc.');
         END IF;
         IF NVL(P_SOTIENHOANTIEN, 0) > 0 THEN
+            SELECT UPPER(TENPTTT) INTO V_TENPTTT_HOAN
+            FROM PHUONGTHUCTT WHERE MAPTTT = P_MAPTTT AND THOIDIEMXOA IS NULL;
+            IF V_TENPTTT_HOAN NOT IN (N'TIỀN MẶT', 'TIEN MAT', N'CHUYỂN KHOẢN', 'CHUYEN KHOAN') THEN
+                RAISE_APPLICATION_ERROR(PKG_ERROR_CODES.ERR_HUY_DON, N'Phương thức hoàn tiền không hợp lệ.');
+            END IF;
             SELECT MACA INTO V_MACA FROM CALAMVIEC
             WHERE MACA = P_MACA AND THOIGIANDONGCA IS NULL FOR UPDATE;
         END IF;
@@ -350,8 +359,11 @@
                     RETURNING MALOAITHUCHI INTO V_MALOAITHUCHI_CHI;
             END;
 
+            INSERT INTO GIAODICHCOCHOAN (MADON, MACA, MAPTTT, MANV, LOAIGD, SOTIEN)
+            VALUES (P_MADON, V_MACA, P_MAPTTT, P_MANV, 'HOAN_COC', P_SOTIENHOANTIEN);
+
             -- Tạo phiếu chi hoàn tiền — liên kết với đơn hàng
-            INSERT INTO PHIEUTHUCHI (MALOAITHUCHI, SOTIEN, MANV, MAHD, MAPN, MACA, GHICHU)
+            INSERT INTO PHIEUTHUCHI (MALOAITHUCHI, SOTIEN, MANV, MAHD, MAPN, MACA, MAPTTT, GHICHU)
             VALUES (
                 V_MALOAITHUCHI_CHI,
                 P_SOTIENHOANTIEN,
@@ -359,6 +371,7 @@
                 NULL,                  -- MAHD: không có hóa đơn
                 NULL,                  -- MAPN: không phải phiếu nhập kho
                 V_MACA,                -- Ca hiện tại đã khóa và kiểm tra còn mở
+                P_MAPTTT,
                 N'Hoàn tiền cọc đơn hàng #' || P_MADON
             );
         END IF;

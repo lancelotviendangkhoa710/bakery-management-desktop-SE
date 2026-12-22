@@ -85,7 +85,28 @@ mvn clean package -DskipTests
 mvn javafx:run
 ```
 
-The repository includes database scripts in `database/`. The consolidated `database/install.sql` has not yet been verified as a complete, consistent fresh-install procedure; review it against the target Oracle environment before using it to initialize a database.
+For a fresh, empty application schema, run `database/install.sql` using SQL*Plus. The installer creates the database objects and demo seed data; it is intended to run once. The schema owner needs `CONNECT`, `RESOURCE`, `CREATE VIEW`, `CREATE JOB`, and a tablespace quota. A fresh installation has been verified against an isolated Oracle Free database.
+
+SQL files are UTF-8. Set the SQL*Plus client character set **before starting SQL*Plus** so Vietnamese seed values remain intact. In PowerShell, run from the project root:
+
+```powershell
+$env:NLS_LANG = '.AL32UTF8'
+Push-Location database
+sqlplus -L USERNAME@//HOSTNAME:1521/SERVICE_NAME '@install.sql'
+Pop-Location
+```
+
+Enter the schema password when prompted. On Linux, use `export NLS_LANG=.AL32UTF8` before launching SQL*Plus. For Docker, pass `-e NLS_LANG=.AL32UTF8` to `docker exec` and set its working directory to the copied `database` directory. Copy SQL files directly; avoid shell pipelines that re-encode their contents. `NLS_LANG` controls the SQL*Plus client; changing session NLS settings after connecting does not repair incorrectly decoded input.
+
+After installation, verify both compilation and seed text:
+
+```sql
+SELECT OBJECT_NAME, OBJECT_TYPE FROM USER_OBJECTS WHERE STATUS <> 'VALID';
+SELECT ASCIISTR(TENTRANGTHAI) FROM TRANGTHAIDON;
+SELECT ASCIISTR(TENPTTT) FROM PHUONGTHUCTT;
+```
+
+The first query should return no rows. For example, `Hủy` should appear as `H\1EE7y`; `\FFFD` indicates damaged text and requires correcting the client encoding before reinstalling into an empty test schema.
 
 For an existing schema, back up the database and run `database/migrations/20261222_batch_allocation.sql` once with SQL*Plus from an account that owns the application schema. This installs batch allocations and the updated cash and cancellation database objects. Rebuild the Java application from the same revision before using it.
 

@@ -137,9 +137,9 @@ public class DonHangDAO extends BaseDAO {
         }
     }
 
-    public void huyDonVaHoanKho(int maDon, String lyDoHuy, int maNvCapNhat, double refundAmount, int maCa)
+    public void huyDonVaHoanKho(int maDon, String lyDoHuy, int maNvCapNhat, double refundAmount, int maCa, int maPTTTHoan)
             throws Exception {
-        String sql = "{CALL PROC_HUYDON_HOANCOC(?, ?, ?, ?, ?)}";
+        String sql = "{CALL PROC_HUYDON_HOANCOC(?, ?, ?, ?, ?, ?)}";
         try (Connection conn = moKetNoi()) {
             try (CallableStatement cstmt = conn.prepareCall(sql)) {
                 cstmt.setInt(1, maDon);
@@ -147,6 +147,11 @@ public class DonHangDAO extends BaseDAO {
                 cstmt.setInt(3, maNvCapNhat);
                 cstmt.setDouble(4, refundAmount);
                 cstmt.setInt(5, maCa);
+                if (maPTTTHoan > 0) {
+                    cstmt.setInt(6, maPTTTHoan);
+                } else {
+                    cstmt.setNull(6, java.sql.Types.NUMERIC);
+                }
                 cstmt.execute();
             }
         } catch (SQLException e) {
