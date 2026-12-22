@@ -108,7 +108,9 @@ SELECT ASCIISTR(TENPTTT) FROM PHUONGTHUCTT;
 
 The first query should return no rows. For example, `Hủy` should appear as `H\1EE7y`; `\FFFD` indicates damaged text and requires correcting the client encoding before reinstalling into an empty test schema.
 
-For an existing schema, back up the database and run `database/migrations/20261222_batch_allocation.sql` once with SQL*Plus from an account that owns the application schema. This installs batch allocations and the updated cash and cancellation database objects. Rebuild the Java application from the same revision before using it.
+For an existing schema, stop application writes, back up the database, and run `database/migrations/20261222_finance_inventory.sql` with SQL*Plus from the application schema owner. Use UTF-8 (`NLS_LANG=AMERICAN_AMERICA.AL32UTF8`) and start SQL*Plus in `database/migrations`, then run `@20261222_finance_inventory.sql`. This single entrypoint adds the voucher payment-method column and both batch-allocation and deposit/refund ledger tables before compiling their dependent functions, triggers, procedures, and view. The older `20261222_batch_allocation.sql` and `20261222_refund_method.sql` filenames delegate to this same upgrade; no separate ordering between them is needed. Existing new structures are retained on a retry.
+
+Oracle DDL commits independently: restore the backup if rollback is required after a failed upgrade. Check the SQL*Plus output and `USER_ERRORS` before reopening the application. Historical batch allocations and deposit/refund ledger entries are not fabricated; historical vouchers with an unknown payment method retain the previous cash treatment. Rebuild the Java application from the same revision before using it.
 
 Batch allocations are recorded for new orders. Older orders have no allocation history: cancellation is rejected when the original batches cannot be identified, and requires a manual inventory reconciliation. Cancellation is also rejected if a recorded batch has expired. New orders require sufficient unexpired batch stock, even if the aggregate product stock is higher.
 
