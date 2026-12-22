@@ -2,6 +2,7 @@
 -- Khi 1 đơn hàng thêm dòng chi tiết (CTDONHANG), trigger tự rút dần từng mẻ
 -- theo thứ tự gần hết hạn nhất trước (FEFO) — Java không cần thay đổi gì
 
+-- Trừ kho theo mẻ còn hạn và lưu phân bổ chính xác để hoàn kho khi hủy đơn.
 CREATE OR REPLACE TRIGGER TRG_DONGBO_SOLUONG_MESANXUAT
 AFTER INSERT ON CTDONHANG
 FOR EACH ROW
@@ -34,12 +35,18 @@ BEGIN
         SET SOLUONGCONLAI = SOLUONGCONLAI - V_SOLUONG_RUTDUOC
         WHERE MAME = ROW_ME.MAME;
 
+        INSERT INTO PHANBOME_DONHANG (MACTHD, MAME, SOLUONG)
+        VALUES (:NEW.MACTHD, ROW_ME.MAME, V_SOLUONG_RUTDUOC);
+
         -- Trừ phần đã rút ra khỏi lượng còn cần rút
         V_SOLUONG_CANRUT := V_SOLUONG_CANRUT - V_SOLUONG_RUTDUOC;
     END LOOP;
 
-    -- Nếu V_SOLUONG_CANRU > 0 sau loop: tổng các mẻ không đủ bù số bán.
-    -- TRG_TRUKHO_DONHANG (chạy song song) đã xử lý bắt lỗi ERR_SP_HET_HANG → không raise thêm.
+    -- Tồn tổng không đủ để chứng minh nguồn mẻ: không tạo đơn thiếu phân bổ.
+    IF V_SOLUONG_CANRUT > 0 THEN
+        RAISE_APPLICATION_ERROR(PKG_ERROR_CODES.ERR_SP_HET_HANG,
+            N'Không đủ bánh còn hạn theo mẻ để phân bổ đơn hàng.');
+    END IF;
 
 EXCEPTION
     WHEN OTHERS THEN

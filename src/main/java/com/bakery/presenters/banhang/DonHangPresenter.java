@@ -474,7 +474,9 @@ public class DonHangPresenter {
         request.setDiaChiGiao(req.diaChiGiao());
         request.setItems(new ArrayList<>(gioHangItems));
 
-        int maDon = orderService.submitNewOrder(request);
+        request.setMaPTTT(orderService.layMaPTTTTheoHinhThuc(req.hinhThucThanhToan()));
+        int maDon = orderService.submitNewOrder(request,
+                com.bakery.utils.SessionContext.getInstance().getMaCa());
         view.hienThiThanhCong("Đặt đơn thành công! Mã đơn: #" + maDon);
         DonDatHangDTO don = new DonDatHangDTO();
         don.setMaDon(maDon);

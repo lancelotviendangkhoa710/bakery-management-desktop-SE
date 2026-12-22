@@ -22,6 +22,7 @@ PROMPT [1/6] Tạo bảng...
 @@01_tables/03_stock_recipe.sql
 @@01_tables/04_order.sql
 @@01_tables/05_finance.sql
+@@01_tables/06_batch_allocation.sql
 
 -- ── BƯỚC 2: Ràng buộc & Package lỗi ─────────────────────────
 PROMPT [2/6] Tạo ràng buộc và package lỗi...
@@ -32,6 +33,7 @@ PROMPT [2/6] Tạo ràng buộc và package lỗi...
 @@02_constraints/05_ck_finance.sql
 @@02_constraints/ck_status.sql
 @@02_constraints/package_error_codes.sql
+@@init_order_segments.sql
 
 -- ── BƯỚC 3: Hàm (Functions) ──────────────────────────────────
 PROMPT [3/6] Tạo functions...
@@ -72,7 +74,6 @@ PROMPT [4/6] Tạo triggers...
 PROMPT [5/6] Tạo stored procedures...
 @@05_procedures/proc_backup.sql
 @@05_procedures/proc_cancel_invoice.sql
-@@05_procedures/proc_cancel_refund.sql
 @@05_procedures/proc_change_status.sql
 @@05_procedures/job_quet_banh_hethan.sql
 @@05_procedures/proc_checking_shift.sql

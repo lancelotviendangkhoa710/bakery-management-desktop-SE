@@ -41,6 +41,10 @@ public class QuanLyDonHangService {
      * Trả về mã đơn mới được sinh ra bởi DB.
      */
     public int taoDonHang(YeuCauTaoDonHangDTO request) throws Exception {
+        return taoDonHang(request, 0);
+    }
+
+    public int taoDonHang(YeuCauTaoDonHangDTO request, int maCa) throws Exception {
         kiemTraYeuCauDonHang(request);
 
         int maTrangThai = request.getMaTrangThai();
@@ -56,7 +60,7 @@ public class QuanLyDonHangService {
         chuyenDoiChiTietDonHang(request.getItems(), dsCtDonHang, dsCtTuyChinh);
 
         try {
-            int maDonMoi = donHangDAO.taoDonHang(donDatHang, dsCtDonHang, dsCtTuyChinh);
+            int maDonMoi = donHangDAO.taoDonHang(donDatHang, dsCtDonHang, dsCtTuyChinh, request.getMaPTTT(), maCa);
             boolean tonTai = donHangDAO.tonTaiDonHang(maDonMoi);
             if (!tonTai) {
                 throw new Exception("Tạo đơn thất bại: không tìm thấy đơn hàng vừa tạo trong CSDL.");

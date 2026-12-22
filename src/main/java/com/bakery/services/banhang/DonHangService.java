@@ -55,6 +55,10 @@ public class DonHangService {
         return donHangService.taoDonHang(request);
     }
 
+    public int submitNewOrder(YeuCauTaoDonHangDTO request, int maCa) throws Exception {
+        return donHangService.taoDonHang(request, maCa);
+    }
+
     public int taoDonHang(YeuCauTaoDonHangDTO request) throws Exception {
         return submitNewOrder(request);
     }

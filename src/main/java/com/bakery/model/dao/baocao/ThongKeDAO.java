@@ -28,7 +28,7 @@ public class ThongKeDAO extends BaseDAO {
     }
 
     public double getDoanhThuHomNay() throws Exception {
-        String sql = "SELECT NVL(SUM(TONGTIENTHANHTOAN), 0) FROM HOADON WHERE TRUNC(NGAYXUATHD) = TRUNC(SYSDATE)";
+        String sql = "SELECT NVL(SUM(TONGTIENTHANHTOAN), 0) FROM HOADON WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND TRUNC(NGAYXUATHD) = TRUNC(SYSDATE)";
         try (Connection conn = moKetNoi();
                 PreparedStatement pstmt = conn.prepareStatement(sql);
                 ResultSet rs = pstmt.executeQuery()) {
@@ -42,7 +42,7 @@ public class ThongKeDAO extends BaseDAO {
     }
 
     public double getDoanhThuHomQua() throws Exception {
-        String sql = "SELECT NVL(SUM(TONGTIENTHANHTOAN), 0) FROM HOADON WHERE TRUNC(NGAYXUATHD) = TRUNC(SYSDATE - 1)";
+        String sql = "SELECT NVL(SUM(TONGTIENTHANHTOAN), 0) FROM HOADON WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND TRUNC(NGAYXUATHD) = TRUNC(SYSDATE - 1)";
         try (Connection conn = moKetNoi();
                 PreparedStatement pstmt = conn.prepareStatement(sql);
                 ResultSet rs = pstmt.executeQuery()) {
@@ -56,7 +56,7 @@ public class ThongKeDAO extends BaseDAO {
     }
 
     public int getTongSoDonHomNay() throws Exception {
-        String sql = "SELECT COUNT(*) FROM HOADON WHERE TRUNC(NGAYXUATHD) = TRUNC(SYSDATE)";
+        String sql = "SELECT COUNT(*) FROM HOADON WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND TRUNC(NGAYXUATHD) = TRUNC(SYSDATE)";
         try (Connection conn = moKetNoi();
                 PreparedStatement pstmt = conn.prepareStatement(sql);
                 ResultSet rs = pstmt.executeQuery()) {
@@ -74,7 +74,7 @@ public class ThongKeDAO extends BaseDAO {
         // Query groups by date for the last 7 days.
         String sql = "SELECT TO_CHAR(NGAYXUATHD, 'DD/MM') AS NGAY, SUM(TONGTIENTHANHTOAN) " +
                 "FROM HOADON " +
-                "WHERE NGAYXUATHD >= TRUNC(SYSDATE) - 7 " +
+                "WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND NGAYXUATHD >= TRUNC(SYSDATE) - 7 " +
                 "GROUP BY TO_CHAR(NGAYXUATHD, 'DD/MM'), TRUNC(NGAYXUATHD) " +
                 "ORDER BY TRUNC(NGAYXUATHD) ASC";
         try (Connection conn = moKetNoi();
@@ -119,6 +119,7 @@ public class ThongKeDAO extends BaseDAO {
                 "FROM HOADON H " +
                 "LEFT JOIN DONDATHANG D ON H.MADON = D.MADON " +
                 "LEFT JOIN KHACHHANG K ON D.MAKH = K.MAKH " +
+                "WHERE NVL(H.TRANGTHAI, 'active') <> 'cancelled' " +
                 "ORDER BY H.NGAYXUATHD DESC " +
                 "FETCH FIRST 10 ROWS ONLY";
         try (Connection conn = moKetNoi();
@@ -163,7 +164,7 @@ public class ThongKeDAO extends BaseDAO {
                 return getDoanhThuHomNay();
         }
 
-        String sql = "SELECT (SELECT NVL(SUM(TONGTIENTHANHTOAN), 0) FROM HOADON WHERE " + condition + ") + " +
+        String sql = "SELECT (SELECT NVL(SUM(TONGTIENTHANHTOAN), 0) FROM HOADON WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND " + condition + ") + " +
                 "(SELECT NVL(SUM(TIENDACOC), 0) FROM DONDATHANG WHERE "
                 + condition.replace("NGAYXUATHD", "NGAYLAP").replace("MACA", "1")
                 + " AND TIENDACOC > 0) AS TOTAL FROM DUAL";
@@ -192,7 +193,7 @@ public class ThongKeDAO extends BaseDAO {
             String sql = "SELECT TO_NUMBER(TO_CHAR(NGAYXUATHD, 'HH24')) AS GIO, " +
                     "NVL(SUM(TONGTIENTHANHTOAN), 0) AS DOANH_THU " +
                     "FROM HOADON " +
-                    "WHERE TRUNC(NGAYXUATHD) = TO_DATE(?, 'DD/MM/YYYY') " +
+                    "WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND TRUNC(NGAYXUATHD) = TO_DATE(?, 'DD/MM/YYYY') " +
                     "GROUP BY TO_NUMBER(TO_CHAR(NGAYXUATHD, 'HH24')) ORDER BY GIO";
             try (Connection conn = moKetNoi(); PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, giaTri);
@@ -212,7 +213,7 @@ public class ThongKeDAO extends BaseDAO {
                 result.put(thu, 0.0);
             String sql = "SELECT TRUNC(NGAYXUATHD) AS NGAY, NVL(SUM(TONGTIENTHANHTOAN), 0) AS DOANH_THU " +
                     "FROM HOADON " +
-                    "WHERE (TRUNC(NGAYXUATHD) - TO_DATE(?, 'DD/MM/YYYY')) BETWEEN 0 AND 6 " +
+                    "WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND (TRUNC(NGAYXUATHD) - TO_DATE(?, 'DD/MM/YYYY')) BETWEEN 0 AND 6 " +
                     "GROUP BY TRUNC(NGAYXUATHD) ORDER BY TRUNC(NGAYXUATHD)";
             try (Connection conn = moKetNoi(); PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, giaTri);
@@ -234,15 +235,15 @@ public class ThongKeDAO extends BaseDAO {
         String sql = "";
         if ("MONTH".equals(loai)) {
             sql = "SELECT TO_CHAR(NGAYXUATHD, 'DD/MM') AS NGAY, SUM(TONGTIENTHANHTOAN) " +
-                    "FROM HOADON WHERE TO_CHAR(NGAYXUATHD, 'MM/YYYY') = ? " +
+                    "FROM HOADON WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND TO_CHAR(NGAYXUATHD, 'MM/YYYY') = ? " +
                     "GROUP BY TO_CHAR(NGAYXUATHD, 'DD/MM'), TRUNC(NGAYXUATHD) ORDER BY TRUNC(NGAYXUATHD)";
         } else if ("QUARTER".equals(loai)) {
             sql = "SELECT TO_CHAR(NGAYXUATHD, 'MM/YYYY') AS THANG, SUM(TONGTIENTHANHTOAN) " +
-                    "FROM HOADON WHERE TO_CHAR(NGAYXUATHD, 'Q/YYYY') = ? " +
+                    "FROM HOADON WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND TO_CHAR(NGAYXUATHD, 'Q/YYYY') = ? " +
                     "GROUP BY TO_CHAR(NGAYXUATHD, 'MM/YYYY'), TO_CHAR(NGAYXUATHD, 'MM') ORDER BY TO_CHAR(NGAYXUATHD, 'MM')";
         } else if ("YEAR".equals(loai)) {
             sql = "SELECT TO_CHAR(NGAYXUATHD, 'MM/YYYY') AS THANG, SUM(TONGTIENTHANHTOAN) " +
-                    "FROM HOADON WHERE TO_CHAR(NGAYXUATHD, 'YYYY') = ? " +
+                    "FROM HOADON WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND TO_CHAR(NGAYXUATHD, 'YYYY') = ? " +
                     "GROUP BY TO_CHAR(NGAYXUATHD, 'MM/YYYY'), TO_CHAR(NGAYXUATHD, 'MM') ORDER BY TO_CHAR(NGAYXUATHD, 'MM')";
         } else {
             return getDoanhThu7NgayQua();
@@ -286,7 +287,7 @@ public class ThongKeDAO extends BaseDAO {
                 "FROM HOADON H " +
                 "LEFT JOIN DONDATHANG D ON H.MADON = D.MADON " +
                 "LEFT JOIN KHACHHANG K ON D.MAKH = K.MAKH " +
-                "WHERE " + condition + " ORDER BY H.NGAYXUATHD DESC";
+                "WHERE NVL(H.TRANGTHAI, 'active') <> 'cancelled' AND " + condition + " ORDER BY H.NGAYXUATHD DESC";
 
         try (Connection conn = moKetNoi();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -413,7 +414,7 @@ public class ThongKeDAO extends BaseDAO {
         String sql = "SELECT NVL(SUM(CT.SOLUONG * NVL(CT.DONGIAVON, 0)), 0) AS GIA_VON " +
                 "FROM HOADON H " +
                 "JOIN CTDONHANG CT ON CT.MADON = H.MADON " +
-                "WHERE " + condition;
+                "WHERE NVL(H.TRANGTHAI, 'active') <> 'cancelled' AND " + condition;
 
         try (Connection conn = moKetNoi();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -520,7 +521,7 @@ public class ThongKeDAO extends BaseDAO {
                 "JOIN CTDONHANG C ON D.MADON = C.MADON " +
                 "JOIN SANPHAM SP ON C.MASP = SP.MASP " +
                 "JOIN DANHMUCSP DM ON SP.MADM = DM.MADM " +
-                "WHERE " + condition + " " +
+                "WHERE NVL(H.TRANGTHAI, 'active') <> 'cancelled' AND " + condition + " " +
                 "GROUP BY DM.TENDM";
 
         try (Connection conn = moKetNoi();
@@ -561,7 +562,7 @@ public class ThongKeDAO extends BaseDAO {
                 "    THEN D.MADON END) AS DON_HUY, " +
                 "  COUNT(DISTINCT D.MADON) AS TONG_DON " +
                 "FROM DONDATHANG D " +
-                "LEFT JOIN HOADON H ON H.MADON = D.MADON " +
+                "LEFT JOIN HOADON H ON H.MADON = D.MADON AND NVL(H.TRANGTHAI, 'active') <> 'cancelled' " +
                 "WHERE D.NGAYLAP >= TRUNC(SYSDATE) - 6 " +
                 "GROUP BY TRUNC(D.NGAYLAP) " +
                 "ORDER BY TRUNC(D.NGAYLAP) ASC";
@@ -609,7 +610,7 @@ public class ThongKeDAO extends BaseDAO {
                 condition = "TRUNC(NGAYXUATHD) = TRUNC(SYSDATE)";
                 break;
         }
-        String sql = "SELECT COUNT(*) FROM HOADON WHERE " + condition;
+        String sql = "SELECT COUNT(*) FROM HOADON WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND " + condition;
         try (Connection conn = moKetNoi();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             if (!condition.contains("SYSDATE"))
@@ -652,7 +653,7 @@ public class ThongKeDAO extends BaseDAO {
         String sql = "SELECT COUNT(DISTINCT D.MAKH) " +
                 "FROM HOADON H " +
                 "JOIN DONDATHANG D ON D.MADON = H.MADON " +
-                "WHERE D.MAKH IS NOT NULL AND " + condition;
+                "WHERE NVL(H.TRANGTHAI, 'active') <> 'cancelled' AND D.MAKH IS NOT NULL AND " + condition;
         try (Connection conn = moKetNoi();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             if (!condition.contains("SYSDATE"))
@@ -710,7 +711,7 @@ public class ThongKeDAO extends BaseDAO {
                 "       NVL(SUM(CT.SOLUONG * NVL(CT.DONGIAVON, 0)), 0) AS LOI_NHUAN " +
                 "FROM HOADON H " +
                 "JOIN CTDONHANG CT ON CT.MADON = H.MADON " +
-                "WHERE TO_CHAR(H.NGAYXUATHD, 'YYYY') = ? " +
+                "WHERE NVL(H.TRANGTHAI, 'active') <> 'cancelled' AND TO_CHAR(H.NGAYXUATHD, 'YYYY') = ? " +
                 "GROUP BY TO_NUMBER(TO_CHAR(H.NGAYXUATHD, 'MM')) " +
                 "ORDER BY THANG";
 
@@ -779,7 +780,7 @@ public class ThongKeDAO extends BaseDAO {
         String sql = "SELECT TO_NUMBER(TO_CHAR(NGAYXUATHD, 'MM')) AS THANG, " +
                 "       NVL(SUM(TONGTIENTHANHTOAN), 0) AS DOANH_THU " +
                 "FROM HOADON " +
-                "WHERE TO_CHAR(NGAYXUATHD, 'YYYY') = ? " +
+                "WHERE NVL(TRANGTHAI, 'active') <> 'cancelled' AND TO_CHAR(NGAYXUATHD, 'YYYY') = ? " +
                 "GROUP BY TO_NUMBER(TO_CHAR(NGAYXUATHD, 'MM')) " +
                 "ORDER BY THANG";
 
@@ -876,7 +877,7 @@ public class ThongKeDAO extends BaseDAO {
                 "JOIN DANHMUCSP DM ON SP.MADM = DM.MADM " +
                 "JOIN DONDATHANG D ON T.MADON = D.MADON " +
                 "JOIN HOADON H ON H.MADON = D.MADON " +
-                "WHERE " + condition + " " +
+                "WHERE NVL(H.TRANGTHAI, 'active') <> 'cancelled' AND " + condition + " " +
                 "GROUP BY SP.MASP, SP.TENSP, DM.TENDM " +
                 "ORDER BY PROFIT DESC, SOLUONG_BAN DESC";
 

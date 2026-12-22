@@ -87,6 +87,20 @@ mvn javafx:run
 
 The repository includes database scripts in `database/`. The consolidated `database/install.sql` has not yet been verified as a complete, consistent fresh-install procedure; review it against the target Oracle environment before using it to initialize a database.
 
+For an existing schema, back up the database and run `database/migrations/20261222_batch_allocation.sql` once with SQL*Plus from an account that owns the application schema. This installs batch allocations and the updated cash and cancellation database objects. Rebuild the Java application from the same revision before using it.
+
+Batch allocations are recorded for new orders. Older orders have no allocation history: cancellation is rejected when the original batches cannot be identified, and requires a manual inventory reconciliation. Cancellation is also rejected if a recorded batch has expired. New orders require sufficient unexpired batch stock, even if the aggregate product stock is higher.
+
+### Tests
+
+Run the automated tests with JDK 21:
+
+```bash
+mvn -B test
+```
+
+GitHub Actions runs this command on pull requests and pushes to `main`. The existing `DbQueryTest` does not establish that an Oracle connection works: it catches connection failures. Database procedures, triggers, and cash reconciliation therefore require separate tests against an isolated Oracle database.
+
 ## Project structure
 
 ```text
