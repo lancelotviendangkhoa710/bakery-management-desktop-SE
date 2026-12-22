@@ -264,6 +264,18 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
             txtRefund.getStyleClass().add("text-field");
             inputGroup2.getChildren().addAll(lblRefund, txtRefund);
 
+            Label lblPhuongThucHoan = new Label("Phương thức hoàn tiền (nếu có):");
+            lblPhuongThucHoan.getStyleClass().add("lbl-body-bold");
+            ComboBox<String> cmbPhuongThucHoan = new ComboBox<>();
+            cmbPhuongThucHoan.getItems().addAll("Tiền mặt", "Chuyển khoản");
+            cmbPhuongThucHoan.setPromptText("Chọn phương thức đã hoàn cho khách");
+            cmbPhuongThucHoan.getStyleClass().add("combo-box");
+            cmbPhuongThucHoan.setMaxWidth(Double.MAX_VALUE);
+            Label lblLuuYHoanTien = new Label("Chỉ xác nhận sau khi đã trả tiền cho khách. Tiền mặt trừ két của ca; chuyển khoản không trừ két.");
+            lblLuuYHoanTien.setWrapText(true);
+            lblLuuYHoanTien.getStyleClass().add("lbl-body");
+            inputGroup2.getChildren().addAll(lblPhuongThucHoan, cmbPhuongThucHoan, lblLuuYHoanTien);
+
             final IDonHangDialogFactory.YeuCauHuyDonHang[] finalResult = {IDonHangDialogFactory.YeuCauHuyDonHang.cancelled()};
 
             Button btnSubmit = new Button("✓ Xác nhận hủy đơn");
@@ -276,7 +288,16 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
                     return;
                 }
                 double refund = parseTien(txtRefund.getText());
-                finalResult[0] = new IDonHangDialogFactory.YeuCauHuyDonHang(true, txtReason.getText().trim(), refund);
+                if (!Double.isFinite(refund) || refund < 0 || refund > depositAmount) {
+                    hienThiLoiValidate("Tiền hoàn phải từ 0 đến số tiền đã cọc.");
+                    return;
+                }
+                if (refund > 0 && cmbPhuongThucHoan.getValue() == null) {
+                    hienThiLoiValidate("Vui lòng chọn phương thức hoàn tiền.");
+                    return;
+                }
+                finalResult[0] = new IDonHangDialogFactory.YeuCauHuyDonHang(true,
+                        txtReason.getText().trim(), refund, cmbPhuongThucHoan.getValue());
                 stage.close();
             });
 

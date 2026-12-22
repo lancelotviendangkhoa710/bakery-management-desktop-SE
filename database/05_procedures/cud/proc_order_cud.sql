@@ -1,6 +1,6 @@
-    -- Procedure tạo đơn hàng (Two-Phase SERIALIZABLE)
-    -- Phase 1: Snapshot giá + tồn kho → cache → COMMIT
-    -- Phase 2: Ghi đơn + tự trừ kho bằng snapshot (Lost Update demo)
+    -- Tạo đơn, thu cọc và cập nhật tồn kho trong một giao dịch SERIALIZABLE.
+    -- Giữ snapshot giá và tồn kho cho tới khi giao dịch hoàn tất.
+    -- Chỉ COMMIT sau khi đơn, chi tiết và phiếu thu đều thành công.
 
     CREATE OR REPLACE PROCEDURE PROC_TAODONHANG(
         P_NGAYGIONHANBANH IN DONDATHANG.NGAYGIONHANBANH%TYPE,
@@ -11,7 +11,9 @@
         P_HINHTHUCNHAN  IN DONDATHANG.HINHTHUCNHAN%TYPE DEFAULT 1,
         P_DIACHIGIAO    IN DONDATHANG.DIACHIGIAO%TYPE DEFAULT NULL,
         P_JSONCHITIET   IN CLOB,
-        P_MADON_OUT     OUT DONDATHANG.MADON%TYPE
+        P_MADON_OUT     OUT DONDATHANG.MADON%TYPE,
+        P_MAPTTT        IN PHUONGTHUCTT.MAPTTT%TYPE DEFAULT NULL,
+        P_MACA          IN CALAMVIEC.MACA%TYPE DEFAULT NULL
     )
         IS
         TYPE T_REC_CHITIET IS RECORD (
@@ -41,6 +43,9 @@
         V_NGAYNHAN    TIMESTAMP;
         V_DONHOANTHANH NUMBER := 0;
         V_COBANHTUYCHINH BOOLEAN := FALSE;
+        V_TENPTTT PHUONGTHUCTT.TENPTTT%TYPE;
+        V_MACA CALAMVIEC.MACA%TYPE;
+        V_MALOAITHUCHI LOAITHUCHI.MALOAITHUCHI%TYPE;
     BEGIN
 
 
@@ -130,7 +135,7 @@
                 WHERE MASP = V_TAB(I).MASP;
             END IF;
         END LOOP;
-            COMMIT;
+
 
 
 
@@ -190,7 +195,37 @@
         SET TIENDACOC = NVL(P_TIENDACOC, 0)
         WHERE MADON = P_MADON_OUT;
 
-        -- 5. Lịch sử & log
+        -- 5. Ghi sổ cọc và thu tiền mặt cùng giao dịch với đơn và tồn kho.
+        IF NVL(P_TIENDACOC, 0) > 0 THEN
+            SELECT TENPTTT INTO V_TENPTTT
+            FROM PHUONGTHUCTT
+            WHERE MAPTTT = P_MAPTTT AND THOIDIEMXOA IS NULL;
+
+            SELECT MACA INTO V_MACA FROM CALAMVIEC
+            WHERE MACA = P_MACA AND THOIGIANDONGCA IS NULL FOR UPDATE;
+            INSERT INTO GIAODICHCOCHOAN (MADON, MACA, MAPTTT, MANV, LOAIGD, SOTIEN)
+            VALUES (P_MADON_OUT, V_MACA, P_MAPTTT, P_MANV_LAP, 'THU_COC', P_TIENDACOC);
+
+            IF UPPER(V_TENPTTT) LIKE N'%TIỀN MẶT%'
+               OR UPPER(V_TENPTTT) LIKE '%TIEN MAT%' THEN
+
+                SELECT MIN(MALOAITHUCHI) INTO V_MALOAITHUCHI
+                FROM LOAITHUCHI
+                WHERE TENLOAITHUCHI = N'Thu tiền cọc'
+                  AND UPPER(PHANLOAI) = 'THU' AND THOIDIEMXOA IS NULL;
+                IF V_MALOAITHUCHI IS NULL THEN
+                    INSERT INTO LOAITHUCHI (TENLOAITHUCHI, PHANLOAI)
+                    VALUES (N'Thu tiền cọc', 'Thu')
+                    RETURNING MALOAITHUCHI INTO V_MALOAITHUCHI;
+                END IF;
+
+                INSERT INTO PHIEUTHUCHI (MALOAITHUCHI, SOTIEN, MANV, MAHD, MACA, MAPTTT, GHICHU)
+                VALUES (V_MALOAITHUCHI, P_TIENDACOC, P_MANV_LAP, NULL, V_MACA, P_MAPTTT,
+                        N'Thu cọc đơn hàng #' || P_MADON_OUT);
+            END IF;
+        END IF;
+
+        -- 6. Lịch sử & log
         INSERT INTO LICHSUDONHANG (MADON, MATRANGTHAI_CU, MATRANGTHAI_MOI, THOIGIANTHAYDOI, MANV_CAPNHAT)
         VALUES (P_MADON_OUT, NULL, P_MATRANGTHAI, CURRENT_TIMESTAMP, P_MANV_LAP);
 
@@ -205,27 +240,57 @@
             -- Reset flag + isolation level
             PKG_ERROR_CODES.G_SKIP_STOCK_TRIGGER := FALSE;
             EXECUTE IMMEDIATE 'ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED';
-            RAISE_APPLICATION_ERROR(PKG_ERROR_CODES.ERR_HUY_TAO_DON, 'Loi he thong khi Tao Don Hang: ' || SQLERRM);
+            RAISE_APPLICATION_ERROR(PKG_ERROR_CODES.ERR_HUY_TAO_DON, 'Lỗi hệ thống khi tạo đơn hàng: ' || SQLERRM);
     END;
     /
     commit ;
 
+    -- Hủy đơn đặt trước, hoàn kho và hoàn cọc trong cùng giao dịch.
     CREATE OR REPLACE PROCEDURE PROC_HUYDON_HOANCOC (
         P_MADON     IN DONDATHANG.MADON%TYPE,
         P_LYDOHUY   IN NVARCHAR2,
         P_MANV      IN NHANVIEN.MANV%TYPE,
         P_SOTIENHOANTIEN IN NUMBER,
-        P_MACA      IN CALAMVIEC.MACA%TYPE
+        P_MACA      IN CALAMVIEC.MACA%TYPE,
+        P_MAPTTT    IN PHUONGTHUCTT.MAPTTT%TYPE DEFAULT NULL
     )
     IS
         V_MATRANGTHAI_HUY   NUMBER;
         V_MALOAITHUCHI_CHI  NUMBER;
-        V_MAPHIEUTC_OUT     PHIEUTHUCHI.MAPHIEUTC%TYPE;
+        V_MATRANGTHAI_CU    DONDATHANG.MATRANGTHAI%TYPE;
+        V_TENTRANGTHAI_CU   TRANGTHAIDON.TENTRANGTHAI%TYPE;
+        V_TIENDACOC         DONDATHANG.TIENDACOC%TYPE;
+        V_TONGPHANBO NUMBER;
+        V_MACA             CALAMVIEC.MACA%TYPE;
+        V_TENPTTT_HOAN     PHUONGTHUCTT.TENPTTT%TYPE;
     BEGIN
+        -- Khóa đơn để không hoàn kho và tiền cọc hai lần khi hủy đồng thời.
+        SELECT MATRANGTHAI, NVL(TIENDACOC, 0)
+        INTO V_MATRANGTHAI_CU, V_TIENDACOC
+        FROM DONDATHANG WHERE MADON = P_MADON FOR UPDATE;
+
+        SELECT UPPER(TENTRANGTHAI) INTO V_TENTRANGTHAI_CU
+        FROM TRANGTHAIDON WHERE MATRANGTHAI = V_MATRANGTHAI_CU;
+        IF V_TENTRANGTHAI_CU IN (N'HỦY', 'HUY', N'ĐÃ HỦY', 'DA HUY', N'HOÀN THÀNH', 'HOAN THANH') THEN
+            RAISE_APPLICATION_ERROR(PKG_ERROR_CODES.ERR_HUY_DON, N'Trạng thái đơn không cho phép hủy.');
+        END IF;
+        IF NVL(P_SOTIENHOANTIEN, 0) < 0 OR NVL(P_SOTIENHOANTIEN, 0) > V_TIENDACOC THEN
+            RAISE_APPLICATION_ERROR(PKG_ERROR_CODES.ERR_HUY_DON, N'Tiền hoàn phải từ 0 đến số tiền đã cọc.');
+        END IF;
+        IF NVL(P_SOTIENHOANTIEN, 0) > 0 THEN
+            SELECT UPPER(TENPTTT) INTO V_TENPTTT_HOAN
+            FROM PHUONGTHUCTT WHERE MAPTTT = P_MAPTTT AND THOIDIEMXOA IS NULL;
+            IF V_TENPTTT_HOAN NOT IN (N'TIỀN MẶT', 'TIEN MAT', N'CHUYỂN KHOẢN', 'CHUYEN KHOAN') THEN
+                RAISE_APPLICATION_ERROR(PKG_ERROR_CODES.ERR_HUY_DON, N'Phương thức hoàn tiền không hợp lệ.');
+            END IF;
+            SELECT MACA INTO V_MACA FROM CALAMVIEC
+            WHERE MACA = P_MACA AND THOIGIANDONGCA IS NULL FOR UPDATE;
+        END IF;
+
         -- 1. Lấy mã trạng thái "Đã hủy"
         SELECT MATRANGTHAI INTO V_MATRANGTHAI_HUY
         FROM TRANGTHAIDON
-        WHERE UPPER(TENTRANGTHAI) LIKE N'%H%Y%'
+        WHERE UPPER(TENTRANGTHAI) IN (N'HỦY', 'HUY', N'ĐÃ HỦY', 'DA HUY')
           AND ROWNUM = 1;
 
         -- 2. Cập nhật trạng thái đơn sang "Đã hủy"
@@ -237,21 +302,52 @@
             RAISE_APPLICATION_ERROR(PKG_ERROR_CODES.ERR_HUY_DON, N'Không tìm thấy đơn hàng để hủy: ' || P_MADON);
         END IF;
 
-        -- 3. Ghi lịch sử hủy
-        INSERT INTO LICHSUDONHANG (MADON, MATRANGTHAI_CU, MATRANGTHAI_MOI, THOIGIANTHAYDOI, MANV_CAPNHAT, GHICHU)
-        VALUES (P_MADON, NULL, V_MATRANGTHAI_HUY, CURRENT_TIMESTAMP, P_MANV, P_LYDOHUY);
+        -- 3. Hoàn bánh bán sẵn đã trừ lúc tạo chi tiết đơn.
+        FOR ROW_CT IN (SELECT MACTHD, MASP, SOLUONG FROM CTDONHANG WHERE MADON = P_MADON) LOOP
+            SELECT NVL(SUM(PB.SOLUONG), 0) INTO V_TONGPHANBO
+            FROM PHANBOME_DONHANG PB JOIN MESANXUAT M ON M.MAME = PB.MAME
+            WHERE PB.MACTHD = ROW_CT.MACTHD AND M.MASP = ROW_CT.MASP;
+            IF V_TONGPHANBO <> ROW_CT.SOLUONG OR V_TONGPHANBO <= 0 THEN
+                RAISE_APPLICATION_ERROR(-20102,
+                    N'Đơn chưa có phân bổ mẻ đầy đủ. Cần đối chiếu kho thủ công trước khi hủy.');
+            END IF;
+            FOR ROW_PHANBO IN (
+                SELECT M.MAME, M.HANSUDUNG, PB.SOLUONG
+                FROM PHANBOME_DONHANG PB JOIN MESANXUAT M ON M.MAME = PB.MAME
+                WHERE PB.MACTHD = ROW_CT.MACTHD AND M.MASP = ROW_CT.MASP
+                ORDER BY M.MAME
+                FOR UPDATE OF M.SOLUONGCONLAI
+            ) LOOP
+                IF ROW_PHANBO.HANSUDUNG IS NOT NULL
+                   AND TRUNC(ROW_PHANBO.HANSUDUNG) < TRUNC(SYSDATE) THEN
+                    RAISE_APPLICATION_ERROR(-20103,
+                        N'Mẻ bánh của đơn đã hết hạn. Cần đối chiếu kho thủ công trước khi hủy.');
+                END IF;
+                UPDATE MESANXUAT
+                SET SOLUONGCONLAI = NVL(SOLUONGCONLAI, 0) + ROW_PHANBO.SOLUONG
+                WHERE MAME = ROW_PHANBO.MAME;
+            END LOOP;
+            UPDATE SANPHAM
+            SET SOLUONGTON = NVL(SOLUONGTON, 0) + ROW_CT.SOLUONG
+            WHERE MASP = ROW_CT.MASP;
+        END LOOP;
 
-        -- 4. Ghi log hoạt động nhân viên
+        -- 4. Ghi lịch sử hủy
+        INSERT INTO LICHSUDONHANG (MADON, MATRANGTHAI_CU, MATRANGTHAI_MOI, THOIGIANTHAYDOI, MANV_CAPNHAT, GHICHU)
+        VALUES (P_MADON, V_MATRANGTHAI_CU, V_MATRANGTHAI_HUY, CURRENT_TIMESTAMP, P_MANV, SUBSTR(P_LYDOHUY, 1, 100));
+
+        -- 5. Ghi log hoạt động nhân viên
         INSERT INTO HOATDONGNHANVIEN (MANV, NHOM, HANHDONG, ENTITY_ID)
         VALUES (P_MANV, 'DON_HANG', N'Huy don hang #' || P_MADON || N' — ' || P_LYDOHUY, P_MADON);
 
-        -- 5. Nếu có hoàn tiền → tạo phiếu chi trong CÙNG transaction
+        -- 6. Nếu có hoàn tiền → tạo phiếu chi trong CÙNG transaction
         IF NVL(P_SOTIENHOANTIEN, 0) > 0 THEN
             -- Lấy mã loại chi "Hoàn tiền" (động, không hardcode ID)
             BEGIN
                 SELECT MALOAITHUCHI INTO V_MALOAITHUCHI_CHI
                 FROM LOAITHUCHI
-                WHERE UPPER(TENLOAITHUCHI) LIKE N'%HOAN%TIEN%'
+                WHERE (UPPER(TENLOAITHUCHI) LIKE N'%HOAN%TIEN%'
+                       OR UPPER(TENLOAITHUCHI) LIKE N'%HOÀN%TIỀN%')
                   AND PHANLOAI = 'Chi'
                   AND THOIDIEMXOA IS NULL
                   AND ROWNUM = 1;
@@ -263,15 +359,19 @@
                     RETURNING MALOAITHUCHI INTO V_MALOAITHUCHI_CHI;
             END;
 
+            INSERT INTO GIAODICHCOCHOAN (MADON, MACA, MAPTTT, MANV, LOAIGD, SOTIEN)
+            VALUES (P_MADON, V_MACA, P_MAPTTT, P_MANV, 'HOAN_COC', P_SOTIENHOANTIEN);
+
             -- Tạo phiếu chi hoàn tiền — liên kết với đơn hàng
-            INSERT INTO PHIEUTHUCHI (MALOAITHUCHI, SOTIEN, MANV, MAHD, MAPN, MACA, GHICHU)
+            INSERT INTO PHIEUTHUCHI (MALOAITHUCHI, SOTIEN, MANV, MAHD, MAPN, MACA, MAPTTT, GHICHU)
             VALUES (
                 V_MALOAITHUCHI_CHI,
                 P_SOTIENHOANTIEN,
                 P_MANV,
                 NULL,                  -- MAHD: không có hóa đơn
                 NULL,                  -- MAPN: không phải phiếu nhập kho
-                NULLIF(P_MACA, 0),    -- Bug 4: 0 → NULL tránh FK violation
+                V_MACA,                -- Ca hiện tại đã khóa và kiểm tra còn mở
+                P_MAPTTT,
                 N'Hoàn tiền cọc đơn hàng #' || P_MADON
             );
         END IF;

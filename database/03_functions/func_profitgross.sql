@@ -12,7 +12,7 @@ BEGIN
     BEGIN
         SELECT MADON INTO V_MADON
         FROM HOADON
-        WHERE MAHD = P_MAHD;
+        WHERE MAHD = P_MAHD AND NVL(TRANGTHAI, 'active') <> 'cancelled';
     EXCEPTION
         WHEN NO_DATA_FOUND THEN
             RETURN 0;

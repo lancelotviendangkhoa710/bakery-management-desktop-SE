@@ -52,4 +52,5 @@ WHERE TT.TENTRANGTHAI IN (
 ORDER BY
     KHANCAP DESC,         -- Đơn khẩn lên trước
     NGAYSXTHUCTE,         -- Đơn gần deadline lên trước
-    DDH.NGAYLAP;          -- Cùng ngày thì đơn cũ hơn lên trước
+    DDH.NGAYLAP;
+-- Cùng ngày thì đơn cũ hơn lên trước
