@@ -6,7 +6,7 @@ Các mục **Quy ước** nêu cách viết thống nhất cho thay đổi tiế
 
 ## 1. Tổ chức mã và trách nhiệm
 
-Trong [com.bakery](../src/main/java/com/bakery/), chia package theo tầng rồi theo nghiệp vụ. Ví dụ, tính năng công thức nằm trong các package có đuôi `kho`. Màn hình mới có nhiều trạng thái hoặc phối hợp nhiều thao tác nên dùng Model–View–Presenter (MVP).
+Trong [com.bakery](../src/main/java/com/bakery/), chia package theo tầng rồi theo nghiệp vụ. Ví dụ, tính năng công thức nằm trong các package có đuôi `kho`. Áp dụng kiến trúc Model–View–Presenter (MVP) cho mọi chức năng theo quy tắc dự án.
 
 | Thành phần | Trách nhiệm | Giới hạn |
 |---|---|---|
@@ -37,7 +37,7 @@ Sau `showAndWait()`, View chính chỉ gọi `presenter.taiDuLieu()` khi `getKet
 
 ## 2. Đặt tên
 
-**Quy ước** Dùng tiếng Việt không dấu cho định danh nghiệp vụ mới. Giữ thuật ngữ kỹ thuật quen thuộc như `Service`, `DAO`, `DTO`, `Task`. Trong nhóm API tiếng Anh có sẵn như `createCustomer` và `updateCustomer`, tiếp tục cùng cách đặt tên. Không tạo thêm phương thức đồng nghĩa chỉ để dịch tên.
+**Quy ước** Dùng tiếng Việt không dấu cho định danh nghiệp vụ mới, với các tiền tố động từ tiếng Anh được quy tắc dự án cho phép. Giữ thuật ngữ kỹ thuật quen thuộc như `Service`, `DAO`, `DTO`, `Task`. Giữ tương thích API hiện có; không tạo thêm phương thức đồng nghĩa chỉ để dịch tên.
 
 | Đối tượng | Cách viết | Ví dụ |
 |---|---|---|
@@ -52,7 +52,7 @@ Sau `showAndWait()`, View chính chỉ gọi `presenter.taiDuLieu()` khi `getKet
 | Sự kiện FXML | `on` + hành động | `onLuu`, `onThanhToan` |
 | Lớp kiểm thử | Tên lớp được kiểm tra + `Test` | `ThanhToanServiceTest` |
 
-Với trường JavaFX mới, dùng `btn` cho Button, `txt` cho TextField, `lbl` cho Label, `cb` cho ComboBox, `tbl` cho TableView và `col` cho TableColumn. Giữ các tên đang liên kết như `customerTable` nếu chưa đổi đồng bộ cả Java và FXML.
+Với trường JavaFX mới, dùng `btn` cho Button, `txt` cho TextField, `lbl` cho Label, `cmb` cho ComboBox, `tbl` cho TableView và `col` cho TableColumn. Giữ các tên đang liên kết như `customerTable` nếu chưa đổi đồng bộ cả Java và FXML.
 
 ## 3. Trình bày Java
 
