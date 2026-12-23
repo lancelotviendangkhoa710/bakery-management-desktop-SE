@@ -1,0 +1,108 @@
+@startuml thuc-the-ban-hang
+' Nguồn đối chiếu: database/01_tables. Kiểu dữ liệu và khóa ghi theo CREATE TABLE.
+' Không vẽ khóa ngoại MANX (người xóa mềm) tới NHANVIEN để sơ đồ dễ đọc.
+title Lớp thực thể: Khách hàng và đơn hàng
+skinparam dpi 150
+hide circle
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+class HANGTHANHVIEN <<entity>> {
+  {field} -MAHANG: NUMBER {PK}
+  {field} -TENHANG: NVARCHAR2(50)
+  {field} -DIEMTOITHIEU: NUMBER(10,0)
+  {field} -PHANTRAMGIAMGIA: NUMBER(5,2)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class KHACHHANG <<entity>> {
+  {field} -MAKH: NUMBER {PK}
+  {field} -HOTEN: NVARCHAR2(100)
+  {field} -SDT: VARCHAR2(15)
+  {field} -DIACHI: NVARCHAR2(255)
+  {field} -NGAYDANGKY: DATE
+  {field} -DIEMTICHLUY: NUMBER(10,0)
+  {field} -MAHANG: NUMBER {FK}
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class TRANGTHAIDON <<entity>> {
+  {field} -MATRANGTHAI: NUMBER {PK}
+  {field} -TENTRANGTHAI: NVARCHAR2(100)
+}
+
+class DONDATHANG <<entity>> {
+  {field} -MADON: NUMBER {PK}
+  {field} -NGAYLAP: TIMESTAMP
+  {field} -NGAYGIONHANBANH: TIMESTAMP
+  {field} -MAKH: NUMBER {FK}
+  {field} -MANV_LAP: NUMBER {FK}
+  {field} -MATRANGTHAI: NUMBER {FK}
+  {field} -TONGTIENHDBAN: NUMBER(15,2)
+  {field} -TIENDACOC: NUMBER(15,2)
+  {field} -PHANTRAMGIAMGIA: NUMBER(5,2)
+  {field} -PHIENBAN: NUMBER(10,0)
+  {field} -HINHTHUCNHAN: NUMBER
+  {field} -DIACHIGIAO: NVARCHAR2(255)
+  {field} -SDTGIAO: VARCHAR2(15)
+}
+
+class CTDONHANG <<entity>> {
+  {field} -MACTHD: NUMBER {PK}
+  {field} -MADON: NUMBER {FK}
+  {field} -MASP: NUMBER {FK}
+  {field} -SOLUONG: NUMBER(10,0)
+  {field} -DONGIA: NUMBER(15,2)
+  {field} -PHANTRAMGIAM: NUMBER(5,2)
+  {field} -DONGIAVON: NUMBER(15,2)
+}
+
+class CTDONTUYCHINH <<entity>> {
+  {field} -MACTTC: NUMBER {PK}
+  {field} -MADON: NUMBER {FK}
+  {field} -MASP: NUMBER {FK}
+  {field} -SOLUONG: NUMBER(10,0)
+  {field} -MAKC: NUMBER {FK}
+  {field} -MACOT: NUMBER {FK}
+  {field} -MANHAN: NUMBER {FK}
+  {field} -MATRANGTRI: NUMBER {FK}
+  {field} -LOICHUCTRENBANH: NVARCHAR2(200)
+  {field} -GHICHUTHOBANH: NVARCHAR2(500)
+  {field} -HINHANHTHAMKHAO: VARCHAR2(500)
+  {field} -DONGIA: NUMBER(15,2)
+  {field} -DONGIAVON: NUMBER(15,2)
+  {field} -THOIGIANCHUANBI: NUMBER
+}
+
+class LICHSUDONHANG <<entity>> {
+  {field} -MALOG: NUMBER {PK}
+  {field} -MADON: NUMBER {FK}
+  {field} -MATRANGTHAI_CU: NUMBER
+  {field} -MATRANGTHAI_MOI: NUMBER
+  {field} -THOIGIANTHAYDOI: TIMESTAMP
+  {field} -MANV_CAPNHAT: NUMBER {FK}
+  {field} -GHICHU: NVARCHAR2(100)
+}
+
+class PHANBOME_DONHANG <<entity>> {
+  {field} -MAPHANBO: NUMBER {PK}
+  {field} -MACTHD: NUMBER {FK}
+  {field} -MAME: NUMBER {FK}
+  {field} -SOLUONG: NUMBER(10,2)
+  {field} -THOIGIAN: TIMESTAMP
+}
+
+HANGTHANHVIEN "0..1" -- "*" KHACHHANG
+KHACHHANG "0..1" -- "*" DONDATHANG
+TRANGTHAIDON "1" -- "*" DONDATHANG
+DONDATHANG "1" *-- "*" CTDONHANG
+DONDATHANG "1" *-- "*" CTDONTUYCHINH
+DONDATHANG "1" -- "*" LICHSUDONHANG
+CTDONHANG "1" -- "*" PHANBOME_DONHANG
+
+@enduml
