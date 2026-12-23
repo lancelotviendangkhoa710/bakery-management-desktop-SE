@@ -80,7 +80,7 @@ public class ThanhToanService {
         // 2b. Áp dụng giảm giá hạng thành viên (nếu có)
         double phanTram = request.getPhanTramGiamGia(); // 0.0–1.0
         double soTienGiamGia = tongTien * phanTram;
-        double soTienSauGiam = tongTien - soTienGiamGia;
+        double soTienSauGiam = Math.round(tongTien - soTienGiamGia);
 
         // 3. Validate số tiền khách đưa (so với giá sau giảm, cho phép epsilon 1đ)
         if (soTienKhachDua < soTienSauGiam - 1.0)
@@ -142,7 +142,8 @@ public class ThanhToanService {
 
         double tongTienGoc = donHang.getTongTienHDBan() != null ? donHang.getTongTienHDBan().doubleValue() : 0.0;
         double tienCoc = donHang.getTienDaCoc() != null ? donHang.getTienDaCoc().doubleValue() : 0.0;
-        double tongTienCoThue = tongTienGoc * (1 + THUE_VAT);
+        double tongTienCoThue = Math.round(tongTienGoc * (1 + THUE_VAT)
+                * (1 - donHang.getPhanTramGiamGia() / 100));
         double tongTienConLai = Math.max(0, tongTienCoThue - tienCoc);
 
         HoaDonDTO hd = taoHoaDonDTO(donHang.getMaDon(), tongTienGoc, tongTienConLai, "DAT_HANG");
@@ -155,7 +156,7 @@ public class ThanhToanService {
 
                 // Tạo phiếu thu đi kèm (Sổ quỹ)
                 // Bug 2 Fix: chỉ tạo phiếu thu khi tiền mặt
-                if (isTienMat(hd.getMaPTTT())) {
+                if (tongTienConLai > 0 && isTienMat(hd.getMaPTTT())) {
                     taoPhieuThuChiTuHoaDon(maHD, tongTienConLai, "Thu tiền đơn hàng HD" + maHD);
                 }
 

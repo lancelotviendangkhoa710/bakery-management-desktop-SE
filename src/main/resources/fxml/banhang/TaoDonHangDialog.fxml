@@ -34,16 +34,40 @@
             <!-- ═══ BƯỚC 1: Khách hàng ═══ -->
             <VBox fx:id="step1Panel" spacing="16" visible="true">
 
-                <Label text="Thông tin khách hàng" styleClass="lbl-title-card"/>
+                <Label text="Kiểm tra món trong đơn" styleClass="lbl-title-card"/>
+                <ScrollPane fitToWidth="true" prefHeight="220" maxHeight="260"
+                            hbarPolicy="NEVER" styleClass="checkout-list">
+                    <content><VBox fx:id="dsMonTrongGio" spacing="8"/></content>
+                </ScrollPane>
+                <Button text="+ Thêm món" onAction="#onThemMon" styleClass="btn-secondary"/>
+                <Label fx:id="lblTongDuKien" text="Tổng dự kiến: 0 đ" styleClass="lbl-body-bold"/>
+
+            </VBox>
+
+            <!-- Thanh toán: tra cứu thành viên trước khi thu tiền -->
+            <VBox fx:id="step2Panel" spacing="16" visible="false">
+              <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="checkout-scroll" VBox.vgrow="ALWAYS">
+                <content><VBox spacing="16">
+                <VBox spacing="12" styleClass="card">
+                <Label text="Món trong đơn" styleClass="lbl-title-card"/>
+                <VBox fx:id="dsMonThanhToan" spacing="8"/>
+                <Button text="+ Thêm món" onAction="#onThemMon" styleClass="btn-secondary"/>
+                </VBox>
+                <VBox spacing="12" styleClass="card">
+                <Label text="Khách có phải thành viên?" styleClass="lbl-title-card"/>
 
                 <GridPane hgap="12" vgap="12">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="110"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
                     <Label text="Số điện thoại:" GridPane.columnIndex="0" GridPane.rowIndex="0"
                            styleClass="lbl-small-bold"/>
                     <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0">
                         <TextField fx:id="txtSDT" promptText="Nhập SĐT để tìm thành viên..."
                                    HBox.hgrow="ALWAYS" styleClass="text-field"
                                    onAction="#onTimKhach"/>
-                        <Button text="🔍 Tìm" styleClass="btn-secondary"
+                        <Button text="🔍 Tìm" styleClass="btn-secondary" minWidth="90"
                                 onAction="#onTimKhach"/>
                     </HBox>
                     <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="1">
@@ -60,27 +84,23 @@
                            wrapText="true"/>
                 </GridPane>
 
-                <Label text="💡 Bỏ qua SĐT → đặt hàng vãng lai. Có SĐT → áp dụng ưu đãi thành viên (-10%)."
+                <Label text="Bỏ qua số điện thoại nếu khách không phải thành viên."
                        styleClass="lbl-small" wrapText="true"/>
-            </VBox>
-
-            <!-- ═══ BƯỚC 2: Loại đơn & Thanh toán ═══ -->
-            <VBox fx:id="step2Panel" spacing="16" visible="false">
+                </VBox>
 
                 <!-- Tổng tiền -->
                 <HBox alignment="CENTER_LEFT" spacing="8">
                     <Label text="Tổng cần trả:" styleClass="lbl-body-bold"/>
-                    <Label fx:id="lblTongTien" text="0 đ" styleClass="lbl-danger"
-                           style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    <Label fx:id="lblTongTien" text="0 đ" styleClass="lbl-danger, checkout-total"/>
                 </HBox>
 
                 <!-- Toggle loại đơn -->
                 <HBox spacing="10">
-                    <ToggleButton fx:id="btnImmediateFlow" text="💵 Thanh toán ngay"
+                    <ToggleButton fx:id="btnImmediateFlow" text="💵 Thanh toán ngay" minWidth="160"
                                   styleClass="toggle-filter" selected="true"
                                   toggleGroup="$tgOrderFlow"
                                   onAction="#onChonLoaiDon"/>
-                    <ToggleButton fx:id="btnPreorderFlow" text="📅 Đặt trước (Preorder)"
+                    <ToggleButton fx:id="btnPreorderFlow" text="📅 Đặt trước (Preorder)" minWidth="190"
                                   styleClass="toggle-filter"
                                   toggleGroup="$tgOrderFlow"
                                   onAction="#onChonLoaiDon"/>
@@ -139,8 +159,7 @@
                                     <Label fx:id="lblCocToiThieu" text="" styleClass="lbl-small"/>
                                 </HBox>
                                 <!-- Đọc số cọc bằng chữ — kiểm tra trước khi xác nhận -->
-                                <Label fx:id="lblDocChuTienCoc" text="" styleClass="lbl-small"
-                                       style="-fx-font-style: italic; -fx-text-fill: #555;" wrapText="true"/>
+                                <Label fx:id="lblDocChuTienCoc" text="" styleClass="lbl-small, checkout-amount-words" wrapText="true"/>
                             </VBox>
                         </GridPane>
                     </VBox>
@@ -171,26 +190,24 @@
                                            prefWidth="150" styleClass="text-field"/>
                             </HBox>
                             <!-- Đọc số tiền khách đưa bằng chữ — tránh nhầm lẫn 0 -->
-                            <Label fx:id="lblDocChuKhachDua" text="" styleClass="lbl-small"
-                                   style="-fx-font-style: italic; -fx-text-fill: #059669;" wrapText="true"/>
+                            <Label fx:id="lblDocChuKhachDua" text="" styleClass="lbl-small, checkout-amount-words, lbl-success" wrapText="true"/>
                             <HBox alignment="CENTER_LEFT" spacing="12">
                                 <Label text="Tiền thừa:" styleClass="lbl-small-bold"/>
-                                <Label fx:id="lblTienThua" text="0 đ"
-                                       styleClass="lbl-success"
-                                       style="-fx-font-size: 16px;"/>
+                                <Label fx:id="lblTienThua" text="0 đ" styleClass="lbl-success, checkout-total"/>
                             </HBox>
                         </VBox>
 
                         <!-- QR panel (ẩn mặc định) -->
                         <VBox fx:id="panelQR" spacing="8" visible="false" alignment="CENTER">
-                            <Label text="QUÉT MÃ ĐỂ THANH TOÁN" styleClass="lbl-small-bold"
-                                   style="-fx-text-fill: #78350F;"/>
+                            <Label text="QUÉT MÃ ĐỂ THANH TOÁN" styleClass="lbl-small-bold, lbl-primary"/>
                             <WebView fx:id="imgQR" minWidth="160" minHeight="160"
-                                     maxWidth="160" maxHeight="160" contextMenuEnabled="false"/>
+                                     maxWidth="160" maxHeight="160"/>
                             <Label fx:id="lblQRAmount" text="" styleClass="lbl-primary"/>
                         </VBox>
                     </StackPane>
                 </VBox>
+                </VBox></content>
+              </ScrollPane>
             </VBox>
 
         </StackPane>

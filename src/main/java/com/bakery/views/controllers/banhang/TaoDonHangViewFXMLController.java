@@ -6,6 +6,7 @@ import com.bakery.utils.QRGenerator;
 import com.bakery.views.interfaces.banhang.IDonHangDialogFactory;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -15,6 +16,9 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ChoiceDialog;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.web.WebView;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -43,6 +47,9 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
     private static final Logger LOGGER = Logger.getLogger(TaoDonHangViewFXMLController.class.getName());
 
     @FXML private Label lblStep;
+    @FXML private VBox dsMonTrongGio;
+    @FXML private VBox dsMonThanhToan;
+    @FXML private Label lblTongDuKien;
     @FXML private VBox step1Panel;
     @FXML private VBox step2Panel;
     @FXML private Button btnBack;
@@ -84,6 +91,9 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
     private Stage dialogStage;
 
     private double tongTienPhaiTra;
+    private double tongTienDuKien;
+    private double tyLeGiam;
+    private IDonHangDialogFactory.GioHang gioHang;
     private IDonHangDialogFactory.TraCuuKhachHang customerLookup;
     private IDonHangDialogFactory.YeuCauDonHang result = IDonHangDialogFactory.YeuCauDonHang.cancelled();
 
@@ -103,6 +113,7 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
 
     @FXML
     private void initialize() {
+        if (imgQR != null) imgQR.setContextMenuEnabled(false);
         if (cbGioGiao != null && cbGioGiao.getItems().isEmpty()) {
             for (int h = 7; h <= 21; h++) {
                 cbGioGiao.getItems().add(String.format("%02d:00", h));
@@ -120,6 +131,18 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
                 if (lblDocChuKhachDua != null) {
                     long v = CurrencyFormatter.parse(newVal).longValue();
                     lblDocChuKhachDua.setText(v > 0 ? CurrencyFormatter.docSoTien(v) : "");
+                }
+            });
+        }
+        if (txtSDT != null) {
+            txtSDT.textProperty().addListener((obs, cu, moi) -> {
+                if (maKH != null && !moi.trim().equals(soDienThoai)) {
+                    maKH = null;
+                    tenKhach = "Khách vãng lai";
+                    soDienThoai = "";
+                    tyLeGiam = 0;
+                    lblKhachInfo.setText("Tìm lại thành viên để áp dụng giảm giá");
+                    capNhatTongSauGiam();
                 }
             });
         }
@@ -166,6 +189,12 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
 
     @Override
     public IDonHangDialogFactory.YeuCauDonHang showCreateOrderDialog(double tongTienPhaiTra, IDonHangDialogFactory.TraCuuKhachHang customerLookup) {
+        return showCreateOrderDialog(tongTienPhaiTra, customerLookup, null);
+    }
+
+    @Override
+    public IDonHangDialogFactory.YeuCauDonHang showCreateOrderDialog(double tongTienPhaiTra,
+            IDonHangDialogFactory.TraCuuKhachHang customerLookup, IDonHangDialogFactory.GioHang gioHang) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/banhang/TaoDonHangDialog.fxml"));
             Parent root = loader.load();
@@ -187,6 +216,7 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
             stage.setScene(scene);
             stage.setMinWidth(600);
             stage.setMinHeight(550);
+            controller.gioHang = gioHang;
             controller.khoiTaoDialog(stage, tongTienPhaiTra, customerLookup);
             stage.showAndWait();
 
@@ -303,7 +333,9 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
 
     private void khoiTaoDialog(Stage stage, double tongTien, IDonHangDialogFactory.TraCuuKhachHang lookup) {
         this.dialogStage = stage;
-        this.tongTienPhaiTra = tongTien;
+        this.tongTienDuKien = gioHang == null ? tongTien : gioHang.tinhTongTien();
+        this.tongTienPhaiTra = tongTienDuKien;
+        this.tyLeGiam = 0;
         this.customerLookup = lookup;
         this.result = IDonHangDialogFactory.YeuCauDonHang.cancelled();
 
@@ -333,6 +365,63 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
             dpNgayGiao.setValue(LocalDate.now().plusDays(1));
         }
         onChonKieuCoc();
+        hienThiGioHang();
+    }
+
+    private void hienThiGioHang() {
+        if (gioHang == null || dsMonTrongGio == null) return;
+        dsMonTrongGio.getChildren().clear();
+        dsMonThanhToan.getChildren().clear();
+        var dsMon = gioHang.layCacMon();
+        for (VBox dsHienThi : java.util.List.of(dsMonTrongGio, dsMonThanhToan)) {
+            for (int i = 0; i < dsMon.size(); i++) {
+                final int viTri = i;
+                var mon = dsMon.get(i);
+                Label ten = new Label(mon.ten());
+                ten.setWrapText(true);
+                ten.setMinWidth(0);
+                ten.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(ten, Priority.ALWAYS);
+                Button tru = new Button("−");
+                tru.getStyleClass().add("checkout-qty-button");
+                tru.setOnAction(e -> { gioHang.thayDoiSoLuong(viTri, -1); hienThiGioHang(); });
+                Button cong = new Button("+");
+                cong.getStyleClass().add("checkout-qty-button");
+                cong.setOnAction(e -> { gioHang.thayDoiSoLuong(viTri, 1); hienThiGioHang(); });
+                Label soLuong = new Label(String.valueOf(mon.soLuong()));
+                soLuong.getStyleClass().add("checkout-quantity");
+                Label gia = new Label(dinhDangTien(mon.donGia() * mon.soLuong()));
+                gia.getStyleClass().add("checkout-price");
+                HBox dong = new HBox(8, ten, tru, soLuong, cong, gia);
+                dong.setAlignment(Pos.CENTER_LEFT);
+                dong.getStyleClass().add("checkout-item");
+                dsHienThi.getChildren().add(dong);
+            }
+        }
+        tongTienDuKien = gioHang.tinhTongTien();
+        lblTongDuKien.setText("Tổng dự kiến: " + dinhDangTien(tongTienDuKien));
+        btnNext.setDisable(dsMon.isEmpty());
+        btnConfirm.setDisable(dsMon.isEmpty());
+        capNhatTongSauGiam();
+    }
+
+    @FXML
+    private void onThemMon() {
+        if (gioHang == null) return;
+        var dsMon = gioHang.layMonCoTheThem();
+        if (dsMon.isEmpty()) { hienThiLoiValidate("Không có món còn hàng."); return; }
+        ChoiceDialog<IDonHangDialogFactory.MonCoTheThem> chon = new ChoiceDialog<>(dsMon.get(0), dsMon);
+        chon.setTitle("Thêm món");
+        chon.setHeaderText("Chọn món muốn thêm vào đơn");
+        if (dialogStage != null) chon.initOwner(dialogStage);
+        DialogHelper.applyBakeryTheme(chon);
+        chon.showAndWait().ifPresent(mon -> { gioHang.themMon(mon.maSP()); hienThiGioHang(); });
+    }
+
+    private void capNhatTongSauGiam() {
+        tongTienPhaiTra = Math.round(tongTienDuKien * (1 - tyLeGiam));
+        lblTongTien.setText(dinhDangTien(tongTienPhaiTra));
+        onChonKieuCoc();
     }
 
     @FXML
@@ -344,6 +433,8 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
             soDienThoai = "";
             lblKhachInfo.setText("Khong co SDT - don vang lai");
             lblKhachInfo.getStyleClass().setAll("lbl-muted");
+            tyLeGiam = 0;
+            capNhatTongSauGiam();
             return;
         }
 
@@ -362,9 +453,13 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
                 maKH = Integer.parseInt(info[0]);
                 tenKhach = info[1];
                 soDienThoai = sdt;
-                lblKhachInfo.setText("OK " + tenKhach);
+                tyLeGiam = info.length >= 3 ? Double.parseDouble(info[2]) / 100.0 : 0;
+                lblKhachInfo.setText(tenKhach + " - Giảm " + Math.round(tyLeGiam * 100) + "%");
+                capNhatTongSauGiam();
                 lblKhachInfo.getStyleClass().setAll("lbl-success");
             } else {
+                tyLeGiam = 0;
+                capNhatTongSauGiam();
                 maKH = null;
                 tenKhach = "Khach chua dang ky";
                 soDienThoai = sdt;
@@ -372,6 +467,8 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
                 lblKhachInfo.getStyleClass().setAll("lbl-danger");
             }
         } catch (Exception e) {
+            tyLeGiam = 0;
+            capNhatTongSauGiam();
             maKH = null;
             tenKhach = "Khach vang lai";
             soDienThoai = sdt;
@@ -434,8 +531,7 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
                 this.tenKhach = kq.getHoTen();
                 this.soDienThoai = kq.getSdt();
                 txtSDT.setText(this.soDienThoai);
-                lblKhachInfo.setText("OK " + tenKhach);
-                lblKhachInfo.getStyleClass().setAll("lbl-success");
+                onTimKhach();
             }
         } catch (Exception ex) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -457,6 +553,10 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
 
     @FXML
     private void onConfirm() {
+        if (gioHang != null && gioHang.layCacMon().isEmpty()) {
+            hienThiLoiValidate("Đơn hàng phải có ít nhất một món.");
+            return;
+        }
         if (btnImmediateFlow.isSelected()) {
             xuLyXacNhanThanhToanNgay();
             return;
@@ -491,7 +591,7 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
             btnDeposit.setSelected(true);
         }
 
-        double minCoc = tongTienPhaiTra * 0.5;
+        double minCoc = Math.ceil(tongTienPhaiTra * 0.5);
         lblCocToiThieu.setText("(tối thiểu " + dinhDangTien(minCoc) + ")");
         if (btnFullPay.isSelected()) {
             txtTienCoc.setText(CurrencyFormatter.formatSoThuan((long) tongTienPhaiTra));
@@ -508,14 +608,14 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
         String hinhThucThanhToan;
 
         if (btnCash.isSelected()) {
-            hinhThucThanhToan = "Tien mat";
+            hinhThucThanhToan = "Tiền mặt";
             soTienKhachDua = parseTien(txtKhachDua.getText());
             if (soTienKhachDua < tongTienPhaiTra) {
                 hienThiLoiValidate("So tien khach dua chua du.");
                 return;
             }
         } else {
-            hinhThucThanhToan = "Chuyen khoan";
+            hinhThucThanhToan = "Chuyển khoản";
         }
 
         result = new IDonHangDialogFactory.YeuCauDonHang(
@@ -528,7 +628,8 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
                 soTienKhachDua,
                 LocalDateTime.now(),
                 "",
-                tongTienPhaiTra
+                tongTienPhaiTra,
+                tyLeGiam
         );
         dongDialog();
     }
@@ -568,9 +669,13 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
         }
 
         double tienCoc = parseTien(txtTienCoc.getText());
-        double minCoc = tongTienPhaiTra * 0.5;
+        double minCoc = Math.ceil(tongTienPhaiTra * 0.5);
         if (tienCoc < minCoc) {
             hienThiLoiValidate("Tiền cọc phải tối thiểu 50% (" + dinhDangTien(minCoc) + ").");
+            return;
+        }
+        if (tienCoc > tongTienPhaiTra) {
+            hienThiLoiValidate("Tiền cọc không được vượt tổng tiền cần trả.");
             return;
         }
 
@@ -598,7 +703,8 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
                 soTienKhachDua,
                 ngayGioNhan,
                 diaChi,
-                tienCoc
+                tienCoc,
+                tyLeGiam
         );
         dongDialog();
     }

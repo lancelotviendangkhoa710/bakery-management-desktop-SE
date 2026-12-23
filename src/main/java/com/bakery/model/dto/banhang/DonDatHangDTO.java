@@ -12,6 +12,7 @@ public class DonDatHangDTO {
     private int maTrangThai;
     private BigDecimal tongTienHDBan;
     private BigDecimal tienDaCoc;
+    private double phanTramGiamGia;
     private Integer phienBan;
     private Integer hinhThucNhan;
     private String diaChiGiao;
@@ -94,6 +95,9 @@ public class DonDatHangDTO {
     public BigDecimal getTienDaCoc() {
         return tienDaCoc;
     }
+
+    public double getPhanTramGiamGia() { return phanTramGiamGia; }
+    public void setPhanTramGiamGia(double phanTramGiamGia) { this.phanTramGiamGia = phanTramGiamGia; }
 
     public void setTienDaCoc(BigDecimal tienDaCoc) {
         this.tienDaCoc = tienDaCoc;

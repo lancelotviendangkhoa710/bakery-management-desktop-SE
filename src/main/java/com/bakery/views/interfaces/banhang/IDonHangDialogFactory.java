@@ -1,6 +1,7 @@
 package com.bakery.views.interfaces.banhang;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Interface factory cho các Dialog trong luồng tạo đơn hàng.
@@ -10,6 +11,18 @@ import java.time.LocalDateTime;
  * Tuân thủ Phương án A (MVP thuần túy): Tách biệt hoàn toàn logic điều khiển và giao diện Dialog.
  */
 public interface IDonHangDialogFactory {
+
+    record MonTrongGio(String ten, int soLuong, double donGia) { }
+    record MonCoTheThem(int maSP, String ten, double donGia) {
+        @Override public String toString() { return ten; }
+    }
+    interface GioHang {
+        List<MonTrongGio> layCacMon();
+        List<MonCoTheThem> layMonCoTheThem();
+        void thayDoiSoLuong(int viTri, int thayDoi);
+        void themMon(int maSP);
+        double tinhTongTien();
+    }
 
     /** 
      * Record chứa thông tin kết quả từ wizard "Tạo Đơn Hàng".
@@ -28,12 +41,13 @@ public interface IDonHangDialogFactory {
             // Thông tin Đặt trước
             LocalDateTime ngayGioNhan, // Thời điểm hẹn lấy bánh
             String diaChiGiao,         // Địa chỉ giao (nếu có)
-            double tienCoc             // Tiền đặt cọc
+            double tienCoc,            // Tiền đặt cọc
+            double phanTramGiamGia     // Tỷ lệ giảm tại thời điểm xác nhận, từ 0 đến 1
     ) {
         /** Tạo OrderRequest báo hủy (khi người dùng bấm Hủy hoặc đóng cửa sổ) */
         public static YeuCauDonHang cancelled() {
             return new YeuCauDonHang(false, null, "Khách vãng lai", "", null,
-                    null, 0, null, "", 0);
+                    null, 0, null, "", 0, 0);
         }
     }
 
@@ -80,6 +94,11 @@ public interface IDonHangDialogFactory {
      * @return Đối tượng OrderRequest chứa toàn bộ dữ liệu nhập từ Dialog.
      */
     YeuCauDonHang showCreateOrderDialog(double tongTienPhaiTra, TraCuuKhachHang customerLookup);
+
+    default YeuCauDonHang showCreateOrderDialog(double tongTienPhaiTra, TraCuuKhachHang customerLookup,
+            GioHang gioHang) {
+        return showCreateOrderDialog(tongTienPhaiTra, customerLookup);
+    }
 
     /**
      * Hiển thị dialog xác nhận thanh toán cuối cùng khi chuyển trạng thái đơn hàng sang "Hoàn thành".

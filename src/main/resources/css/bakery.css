@@ -452,6 +452,59 @@
     -fx-text-fill: #1C0A00;
 }
 
+.checkout-total {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.checkout-amount-words {
+    -fx-font-style: italic;
+}
+
+.checkout-scroll, .checkout-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.checkout-list, .checkout-list > .viewport {
+    -fx-background-color: white;
+    -fx-background: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12;
+}
+
+.checkout-list {
+    -fx-border-color: #FDE68A;
+    -fx-border-radius: 12;
+    -fx-padding: 8;
+}
+
+.checkout-item {
+    -fx-background-color: #FFFBF4;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12;
+}
+
+.checkout-qty-button {
+    -fx-background-color: white;
+    -fx-text-fill: #92400E;
+    -fx-border-color: #D7A27B;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-min-width: 34;
+    -fx-pref-width: 34;
+    -fx-min-height: 34;
+    -fx-pref-height: 34;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.checkout-qty-button:hover { -fx-background-color: #FFF3E3; }
+.checkout-quantity { -fx-min-width: 30; -fx-alignment: CENTER; }
+.checkout-price { -fx-min-width: 110; -fx-alignment: CENTER_RIGHT; -fx-font-weight: bold; }
+
 .lbl-small {
     -fx-font-size: 11px;
     font-size: 11px;

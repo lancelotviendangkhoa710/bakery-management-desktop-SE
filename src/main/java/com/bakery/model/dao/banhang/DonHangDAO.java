@@ -54,7 +54,7 @@ public class DonHangDAO extends BaseDAO {
     private int taoDonHangWithConn(Connection conn, DonDatHangDTO donDatHang, List<CTDonHangDTO> dsCtDonHang,
             List<CTDonTuyChinhDTO> dsCtTuyChinh) throws SQLException {
 
-        String sql = "{CALL PROC_TAODONHANG(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{CALL PROC_TAODONHANG(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
         try (CallableStatement cstmt = conn.prepareCall(sql)) {
             cstmt.setTimestamp(1, Timestamp.valueOf(donDatHang.getNgayGioNhanBanh()));
             if (donDatHang.getMaKH() != null)
@@ -74,6 +74,7 @@ public class DonHangDAO extends BaseDAO {
                 cstmt.setNull(7, Types.NVARCHAR);
             cstmt.setString(8, taoJsonChiTiet(dsCtDonHang, dsCtTuyChinh));
             cstmt.registerOutParameter(9, Types.NUMERIC);
+            cstmt.setDouble(10, donDatHang.getPhanTramGiamGia());
             cstmt.execute();
             return cstmt.getInt(9);
         }
@@ -206,6 +207,7 @@ public class DonHangDAO extends BaseDAO {
                         }
                         dto.setTongTienHDBan(rs.getBigDecimal("TONGTIENHDBAN"));
                         dto.setTienDaCoc(rs.getBigDecimal("TIENDACOC"));
+                        dto.setPhanTramGiamGia(rs.getDouble("PHANTRAMGIAMGIA"));
                         int hinhThucNhan = rs.getInt("HINHTHUCNHAN");
                         if (!rs.wasNull())
                             dto.setHinhThucNhan(hinhThucNhan);

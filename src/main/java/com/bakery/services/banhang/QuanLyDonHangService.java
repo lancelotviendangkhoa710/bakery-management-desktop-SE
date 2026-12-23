@@ -296,6 +296,7 @@ public class QuanLyDonHangService {
         donDatHang.setMaNVLap(request.getMaNVLap());
         donDatHang.setMaTrangThai(maTrangThai);
         donDatHang.setTienDaCoc(java.math.BigDecimal.valueOf(request.getTienDaCoc()));
+        donDatHang.setPhanTramGiamGia(request.getPhanTramGiamGia() * 100);
         donDatHang.setHinhThucNhan(request.getHinhThucNhan());
         donDatHang.setDiaChiGiao(request.getDiaChiGiao());
         return donDatHang;
