@@ -329,30 +329,46 @@ public class DonHangPresenter {
             try {
                 KhachHangDTO kh = orderService.timKhachHangTheoSoDienThoai(sdt);
                 if (kh != null)
-                    return new String[] { String.valueOf(kh.getMaKH()), kh.getHoTen() };
+                    return new String[] { String.valueOf(kh.getMaKH()), kh.getHoTen(),
+                            String.valueOf(kh.getPhanTramGiamGia() == null ? 0 : kh.getPhanTramGiamGia().doubleValue()) };
             } catch (Exception ignored) {
             }
             return null;
         };
 
-        IDonHangDialogFactory.YeuCauDonHang req = dialogFactory.showCreateOrderDialog(tongTienPhaiTra, lookup);
+        IDonHangDialogFactory.GioHang gioDialog = new IDonHangDialogFactory.GioHang() {
+            public List<IDonHangDialogFactory.MonTrongGio> layCacMon() {
+                return gioHangItems.stream().map(item -> {
+                    String ten = tatCaSanPham.stream().filter(sp -> sp.getMaSP() == item.getMaSP())
+                            .map(SanPhamDTO::getTenSP).findFirst().orElse("Sản phẩm #" + item.getMaSP());
+                    return new IDonHangDialogFactory.MonTrongGio(ten + (item.isCustom() ? " (tùy chỉnh)" : ""),
+                            item.getSoLuong(), item.getDonGia());
+                }).toList();
+            }
+            public List<IDonHangDialogFactory.MonCoTheThem> layMonCoTheThem() {
+                return tatCaSanPham.stream().filter(sp -> sp.getSoLuongTon() > 0)
+                        .map(sp -> new IDonHangDialogFactory.MonCoTheThem(sp.getMaSP(), sp.getTenSP(), sp.getGiaBan()))
+                        .toList();
+            }
+            public void thayDoiSoLuong(int viTri, int thayDoi) { thayDoiSoLuongMon(viTri, thayDoi); }
+            public void themMon(int maSP) {
+                tatCaSanPham.stream().filter(sp -> sp.getMaSP() == maSP).findFirst()
+                        .ifPresent(DonHangPresenter.this::themSanPhamVaoGio);
+            }
+            public double tinhTongTien() {
+                YeuCauTaoDonHangDTO gio = new YeuCauTaoDonHangDTO();
+                gio.setItems(new ArrayList<>(gioHangItems));
+                return orderService.tinhTienHoaDon(gio);
+            }
+        };
+        IDonHangDialogFactory.YeuCauDonHang req = dialogFactory.showCreateOrderDialog(tongTienPhaiTra, lookup, gioDialog);
         if (!req.confirmed())
             return;
 
         // Áp dụng thông tin khách hàng từ dialog
-        if (req.maKH() != null) {
-            try {
-                KhachHangDTO khDialog = orderService.timKhachHangTheoSoDienThoai(req.soDienThoai());
-                phanTramGiamGia = (khDialog != null && khDialog.getPhanTramGiamGia() != null)
-                        ? khDialog.getPhanTramGiamGia().doubleValue() / 100.0
-                        : 0.0;
-            } catch (Exception ignored) {
-                phanTramGiamGia = 0.0;
-            }
-        } else {
-            phanTramGiamGia = 0.0;
-        }
+        phanTramGiamGia = req.maKH() == null ? 0.0 : req.phanTramGiamGia();
         view.hienThiThongTinKhach(req.tenKhach(), req.maKH() != null);
+        tongTienPhaiTra = Math.round(gioDialog.tinhTongTien() * (1 - phanTramGiamGia));
 
         try {
             if (req.orderType() == IDonHangDialogFactory.LoaiDonHang.IMMEDIATE) {
@@ -469,6 +485,7 @@ public class DonHangPresenter {
         request.setMaKH(req.maKH());
         request.setMaNVLap(getCurrentUserId());
         request.setTienDaCoc(req.tienCoc());
+        request.setPhanTramGiamGia(phanTramGiamGia);
         request.setHinhThucNhan(2); // Đặt hàng
         request.setNgayGioNhanBanh(req.ngayGioNhan());
         request.setDiaChiGiao(req.diaChiGiao());
@@ -526,7 +543,8 @@ public class DonHangPresenter {
                 double tongTienGoc = donHienTai.getTongTienHDBan() != null ? donHienTai.getTongTienHDBan().doubleValue()
                         : 0.0;
                 double daCoc = donHienTai.getTienDaCoc() != null ? donHienTai.getTienDaCoc().doubleValue() : 0.0;
-                double tongTienCoThue = tongTienGoc * (1 + THUE_VAT);
+                double tongTienCoThue = Math.round(tongTienGoc * (1 + THUE_VAT)
+                        * (1 - donHienTai.getPhanTramGiamGia() / 100));
                 double conLai = Math.max(0, tongTienCoThue - daCoc);
 
                 if (conLai > 0) {

@@ -273,8 +273,12 @@ public class QuanLyDonHangService {
         if (request.getNgayGioNhanBanh() == null)
             throw new IllegalArgumentException("Ngày giờ nhận bánh bắt buộc nhập.");
 
+        List<YeuCauChiTietDonHangDTO> items = request.getItems();
+        if (items == null || items.isEmpty())
+            throw new IllegalArgumentException("Đơn hàng phải có ít nhất 1 sản phẩm.");
+
         // Validate thời gian theo loại sản phẩm trong đơn
-        boolean coTuychinh = request.getItems().stream()
+        boolean coTuychinh = items.stream()
                 .anyMatch(YeuCauChiTietDonHangDTO::isCustom);
         if (coTuychinh) {
             // Bánh tùy chỉnh cần ít nhất 1 ngày chuẩn bị → nhận từ 9:00 sáng ngày hôm sau
@@ -288,9 +292,6 @@ public class QuanLyDonHangService {
             // (thanh toán POS trực tiếp, giờ nhận = ngay lúc này)
         }
 
-        List<YeuCauChiTietDonHangDTO> items = request.getItems();
-        if (items == null || items.isEmpty())
-            throw new IllegalArgumentException("Đơn hàng phải có ít nhất 1 sản phẩm.");
     }
 
     private DonDatHangDTO chuyenSangDonDatHangDTO(YeuCauTaoDonHangDTO request, int maTrangThai) {
@@ -300,6 +301,7 @@ public class QuanLyDonHangService {
         donDatHang.setMaNVLap(request.getMaNVLap());
         donDatHang.setMaTrangThai(maTrangThai);
         donDatHang.setTienDaCoc(java.math.BigDecimal.valueOf(request.getTienDaCoc()));
+        donDatHang.setPhanTramGiamGia(request.getPhanTramGiamGia() * 100);
         donDatHang.setHinhThucNhan(request.getHinhThucNhan());
         donDatHang.setDiaChiGiao(request.getDiaChiGiao());
         return donDatHang;
