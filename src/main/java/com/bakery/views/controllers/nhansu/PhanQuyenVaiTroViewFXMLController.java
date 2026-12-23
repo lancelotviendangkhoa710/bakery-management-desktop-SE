@@ -1,9 +1,8 @@
 package com.bakery.views.controllers.nhansu;
 
-import com.bakery.model.dao.nhansu.PhanQuyenDAO;
-import com.bakery.model.dao.nhansu.VaiTroDAO;
 import com.bakery.model.dto.nhansu.ChucNangDTO;
 import com.bakery.model.dto.nhansu.VaiTroDTO;
+import com.bakery.services.nhansu.PhanQuyenService;
 import com.bakery.views.controllers.BaseController;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -25,7 +24,7 @@ import java.util.List;
 /**
  * Controller cho PhanQuyenVaiTroView.
  * Hiển thị danh sách vai trò bên trái, cho phép chỉnh quyền từng chức năng bên phải.
- * Tuân thủ MVP: mọi thao tác DB qua DAO layer.
+ * Tuân thủ MVP: mọi thao tác dữ liệu đi qua PhanQuyenService.
  */
 public class PhanQuyenVaiTroViewFXMLController extends BaseController {
 
@@ -41,8 +40,7 @@ public class PhanQuyenVaiTroViewFXMLController extends BaseController {
     @FXML private TableColumn<ChucNangDTO, Boolean> colDownload;
     @FXML private Button btnLuuPhanQuyen;
 
-    private final VaiTroDAO    vaiTroDAO    = new VaiTroDAO();
-    private final PhanQuyenDAO phanQuyenDAO = new PhanQuyenDAO();
+    private final PhanQuyenService phanQuyenService = new PhanQuyenService();
 
     private final ObservableList<VaiTroDTO>   dsVaiTro   = FXCollections.observableArrayList();
     private final ObservableList<ChucNangDTO> dsChucNang = FXCollections.observableArrayList();
@@ -131,7 +129,7 @@ public class PhanQuyenVaiTroViewFXMLController extends BaseController {
         Task<List<VaiTroDTO>> task = new Task<>() {
             @Override
             protected List<VaiTroDTO> call() throws Exception {
-                return vaiTroDAO.layDanhSachVaiTroDangHoatDong();
+                return phanQuyenService.layDanhSachVaiTroDangHoatDong();
             }
         };
         task.setOnSucceeded(e -> {
@@ -147,17 +145,17 @@ public class PhanQuyenVaiTroViewFXMLController extends BaseController {
         dsChucNang.clear();
         lblThongBao.setText("Đang tải...");
 
-        Task<PhanQuyenDAO.RolePermissionInfo> task = new Task<>() {
+        Task<List<ChucNangDTO>> task = new Task<>() {
             @Override
-            protected PhanQuyenDAO.RolePermissionInfo call() throws Exception {
-                return phanQuyenDAO.layThongTinPhanQuyenTheoVaiTro(vaiTro.getMaVaiTro());
+            protected List<ChucNangDTO> call() throws Exception {
+                return phanQuyenService.layChucNangTheoVaiTro(vaiTro.getMaVaiTro());
             }
         };
         task.setOnSucceeded(e -> {
-            PhanQuyenDAO.RolePermissionInfo info = task.getValue();
-            if (info != null && !info.getDanhSachChucNang().isEmpty()) {
+            List<ChucNangDTO> danhSach = task.getValue();
+            if (!danhSach.isEmpty()) {
                 // Chỉ hiển thị dòng có ít nhất 1 quyền được cấp — ẩn dòng tất cả flags = false
-                List<ChucNangDTO> coQuyen = info.getDanhSachChucNang().stream()
+                List<ChucNangDTO> coQuyen = danhSach.stream()
                         .filter(cn -> cn.isCanView() || cn.isCanAdd()
                                    || cn.isCanEdit() || cn.isCanDelete() || cn.isCanDownload())
                         .map(cn -> {
@@ -190,7 +188,7 @@ public class PhanQuyenVaiTroViewFXMLController extends BaseController {
         Task<List<ChucNangDTO>> task = new Task<>() {
             @Override
             protected List<ChucNangDTO> call() throws Exception {
-                return phanQuyenDAO.layToanBoChucNang();
+                return phanQuyenService.layToanBoChucNang();
             }
         };
         task.setOnSucceeded(e -> {
@@ -226,12 +224,7 @@ public class PhanQuyenVaiTroViewFXMLController extends BaseController {
         Task<Void> task = new Task<>() {
             @Override
             protected Void call() throws Exception {
-                for (ChucNangDTO cn : snapshot) {
-                    phanQuyenDAO.capNhatQuyenChiTiet(
-                            maVaiTro, cn.getMaChucNang(),
-                            cn.isCanView(), cn.isCanAdd(), cn.isCanEdit(),
-                            cn.isCanDelete(), cn.isCanDownload());
-                }
+                phanQuyenService.luuQuyenVaiTro(maVaiTro, snapshot);
                 return null;
             }
         };

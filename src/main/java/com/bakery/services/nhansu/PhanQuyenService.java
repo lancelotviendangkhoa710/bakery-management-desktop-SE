@@ -1,8 +1,10 @@
 package com.bakery.services.nhansu;
 
 import com.bakery.model.dao.nhansu.PhanQuyenDAO;
+import com.bakery.model.dao.nhansu.VaiTroDAO;
 import com.bakery.model.dto.nhansu.ChucNangDTO;
 import com.bakery.model.dto.nhansu.NhanVienDTO;
+import com.bakery.model.dto.nhansu.VaiTroDTO;
 import com.bakery.model.enums.SystemModule;
 import com.bakery.utils.SessionContext;
 
@@ -53,9 +55,37 @@ public class PhanQuyenService {
             TinhNangHeThong.TAI_KHOAN_CA_NHAN);
 
     private final PhanQuyenDAO phanQuyenDAO;
+    private final VaiTroDAO vaiTroDAO;
 
     public PhanQuyenService() {
         this.phanQuyenDAO = new PhanQuyenDAO();
+        this.vaiTroDAO = new VaiTroDAO();
+    }
+
+    // Cấu hình phân quyền theo vai trò (màn hình Phân quyền vai trò)
+
+    public List<VaiTroDTO> layDanhSachVaiTroDangHoatDong() throws Exception {
+        return vaiTroDAO.layDanhSachVaiTroDangHoatDong();
+    }
+
+    /** Trả về chức năng đã gán cho vai trò; danh sách rỗng nếu vai trò không tồn tại hoặc chưa được gán. */
+    public List<ChucNangDTO> layChucNangTheoVaiTro(int maVaiTro) throws Exception {
+        PhanQuyenDAO.RolePermissionInfo info = phanQuyenDAO.layThongTinPhanQuyenTheoVaiTro(maVaiTro);
+        return info == null ? List.of() : info.getDanhSachChucNang();
+    }
+
+    public List<ChucNangDTO> layToanBoChucNang() throws Exception {
+        return phanQuyenDAO.layToanBoChucNang();
+    }
+
+    /** Lưu lần lượt từng chức năng; lỗi giữa chừng không hoàn tác các dòng đã lưu trước đó. */
+    public void luuQuyenVaiTro(int maVaiTro, List<ChucNangDTO> danhSachChucNang) throws Exception {
+        for (ChucNangDTO cn : danhSachChucNang) {
+            phanQuyenDAO.capNhatQuyenChiTiet(
+                    maVaiTro, cn.getMaChucNang(),
+                    cn.isCanView(), cn.isCanAdd(), cn.isCanEdit(),
+                    cn.isCanDelete(), cn.isCanDownload());
+        }
     }
 
     public boolean laAdmin(NhanVienDTO nhanVien) {
