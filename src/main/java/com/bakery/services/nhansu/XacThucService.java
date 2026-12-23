@@ -15,7 +15,7 @@ import com.bakery.utils.SessionContext;
 import com.bakery.utils.TokenUtils;
 import com.bakery.utils.UserSession;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -92,7 +92,7 @@ public class XacThucService {
 
         // Tạo token ACCOUNT_TOKEN — hỗ trợ force-logout và watchdog
         String token = TokenUtils.generateToken();
-        LocalDate expiresAt = LocalDate.now().plusDays(1); // >= 12h, dùng DATE theo schema
+        LocalDateTime expiresAt = LocalDateTime.now().plusHours(TOKEN_EXPIRY_HOURS);
         int maTaiKhoan = nhanVienDAO.layMaTaiKhoan(nhanVien.getMaNV());
         accountTokenDAO.thuHoiToanBoTheoTaiKhoan(maTaiKhoan); // Dọn token cũ trước
         AccountTokenDTO tokenDTO = new AccountTokenDTO(maTaiKhoan, token, expiresAt);
@@ -236,11 +236,11 @@ public class XacThucService {
         // Thu hồi OTP cũ còn tồn tại (token bắt đầu bằng OTP_PREFIX)
         accountTokenDAO.thuHoiOtpTheoTaiKhoan(maTaiKhoan);
 
-        // Tạo và lưu OTP mới — hết hạn sau 10 phút (EXPIRES_AT dùng DATE)
+        // Tạo và lưu OTP mới — hết hạn sau số phút cấu hình, mặc định 10
         String otpCode = OtpUtils.taoOtp();
         String tokenValue = OTP_PREFIX + otpCode;
         int expireMinutes = EmailService.getInstance().getOtpExpireMinutes();
-        LocalDate expiresAt = LocalDate.now().plusDays(1); // DATE column — dùng ngày, logic expire check bằng ISSUED_AT
+        LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(expireMinutes);
         AccountTokenDTO otpToken = new AccountTokenDTO(maTaiKhoan, tokenValue, expiresAt);
         accountTokenDAO.insertToken(otpToken);
 

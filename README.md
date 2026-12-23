@@ -122,7 +122,7 @@ Run the automated tests with JDK 21:
 mvn -B test
 ```
 
-GitHub Actions runs this command on pull requests and pushes to `main`. The existing `DbQueryTest` does not establish that an Oracle connection works: it catches connection failures. Database procedures, triggers, and cash reconciliation therefore require separate tests against an isolated Oracle database.
+GitHub Actions runs this command on pull requests and pushes to `main`. Tests tagged `integration` need a running Oracle database and are excluded by default. Run `DbQueryTest` with `mvn test "-Dtest=DbQueryTest" "-DexcludedGroups=none"`. Database procedures, triggers, and cash reconciliation still require separate tests against an isolated Oracle database.
 
 ## Project structure
 
