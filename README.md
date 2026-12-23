@@ -34,7 +34,7 @@ The following screens show the application with demo data. The interface is curr
 - **Java 21** and **JavaFX 21.0.7** for the desktop application
 - **Oracle Database** and Oracle JDBC for persistence
 - **Apache Maven** for builds and dependency management
-- **JasperReports**, Gson, and Apache POI for reports, data exchange, and spreadsheets
+- **JasperReports** and Apache POI for reports, data exchange, and spreadsheets
 - **Model–View–Presenter (MVP)** architecture with separate service, DAO, and DTO layers
 
 ## Getting started
