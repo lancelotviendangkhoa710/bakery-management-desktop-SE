@@ -1,38 +1,39 @@
 package com.bakery.utils;
 
-import org.junit.jupiter.api.Test;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+@Tag("integration")
+@DisplayName("Truy vấn thật trên Oracle")
 public class DbQueryTest {
+    private Connection moKetNoi() {
+        try {
+            return DBConnect.getConnection();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     @Test
-    public void testQueryNguyenLieu() {
-        System.out.println("=== QUERY NGUYENLIEU ===");
-        try (Connection conn = DBConnect.getConnection()) {
-            if (conn == null) {
-                System.out.println("Connection is null!");
-                return;
-            }
-            String sql = "SELECT nl.MANL, nl.TENNL, nl.SOLUONGTONTONG, nl.HESOQUYDOI, nl.MADVT, dvt.TENDVT " +
-                    "FROM NGUYENLIEU nl " +
-                    "JOIN DONVITINH dvt ON nl.MADVT = dvt.MADVT " +
-                    "WHERE nl.MANL = 2";
+    @DisplayName("Đọc được nguyên liệu mã 2 kèm đơn vị tính")
+    void testQueryNguyenLieu() throws Exception {
+        try (Connection conn = moKetNoi()) {
+            assumeTrue(conn != null, "Bỏ qua vì không kết nối được Oracle");
+            String sql = "SELECT nl.TENNL, dvt.TENDVT FROM NGUYENLIEU nl "
+                    + "JOIN DONVITINH dvt ON nl.MADVT = dvt.MADVT WHERE nl.MANL = 2";
             try (PreparedStatement ps = conn.prepareStatement(sql);
                     ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    System.out.println("MANL: " + rs.getInt("MANL"));
-                    System.out.println("TENNL: " + rs.getString("TENNL"));
-                    System.out.println("SOLUONGTONTONG: " + rs.getDouble("SOLUONGTONTONG"));
-                    System.out.println("HESOQUYDOI: " + rs.getDouble("HESOQUYDOI"));
-                    System.out.println("MADVT: " + rs.getInt("MADVT"));
-                    System.out.println("TENDVT: " + rs.getString("TENDVT"));
-                } else {
-                    System.out.println("Nguyen lieu with MANL = 5 not found!");
-                }
+                assertTrue(rs.next(), "Không tìm thấy nguyên liệu MANL = 2");
+                assertNotNull(rs.getString("TENNL"));
             }
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 }
