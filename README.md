@@ -48,7 +48,7 @@ The following screens show the application with demo data. The interface is curr
 
 ### Run the restored demo on Windows
 
-This shortcut is for a machine where the `bakery-oracle` container and its demo data have already been restored. It is not a fresh database installer.
+This shortcut is for a machine where the `bakery-oracle` container and its demo data have already been restored. It is not a fresh database installer; without that container the script stops and points to [docs/deployment.md](docs/deployment.md).
 
 1. Start Docker Desktop and wait until the engine is ready.
 2. From the project directory, run:
@@ -84,6 +84,8 @@ With the database available and the schema installed, run from the project root:
 mvn clean package -DskipTests
 mvn javafx:run
 ```
+
+To set up Oracle from scratch on a new machine, follow [docs/deployment.md](docs/deployment.md) (in Vietnamese).
 
 For a fresh, empty application schema, run `database/install.sql` using SQL*Plus. The installer creates the database objects and demo seed data; it is intended to run once. The schema owner needs `CONNECT`, `RESOURCE`, `CREATE VIEW`, `CREATE JOB`, and a tablespace quota. A fresh installation has been verified against an isolated Oracle Free database.
 
