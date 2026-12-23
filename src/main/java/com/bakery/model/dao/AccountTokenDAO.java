@@ -3,14 +3,14 @@ package com.bakery.model.dao;
 import com.bakery.model.dto.AccountTokenDTO;
 
 import java.sql.Connection;
-import java.sql.Date;
+import java.sql.Timestamp;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
  * DAO tương tác bảng ACCOUNT_TOKEN.
- * Cột DB dùng DATE → ánh xạ sang LocalDate theo quy tắc javarules.md.
+ * Cột DATE của Oracle lưu cả giờ phút giây nên ánh xạ sang LocalDateTime.
  */
 public class AccountTokenDAO extends BaseDAO {
 
@@ -36,7 +36,7 @@ public class AccountTokenDAO extends BaseDAO {
              PreparedStatement pstmt = conn.prepareStatement(INSERT_TOKEN)) {
             pstmt.setInt(1, token.getMaTaiKhoan());
             pstmt.setString(2, token.getTokenValue());
-            pstmt.setDate(3, Date.valueOf(token.getExpiresAt()));
+            pstmt.setTimestamp(3, Timestamp.valueOf(token.getExpiresAt()));
             return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
             handleException("insertToken", e);
@@ -106,11 +106,11 @@ public class AccountTokenDAO extends BaseDAO {
         dto.setMaTaiKhoan(rs.getInt("MATAIKHOAN"));
         dto.setTokenValue(rs.getString("TOKEN_VALUE"));
 
-        Date expiresAt = rs.getDate("EXPIRES_AT");
-        if (expiresAt != null) dto.setExpiresAt(expiresAt.toLocalDate());
+        Timestamp expiresAt = rs.getTimestamp("EXPIRES_AT");
+        if (expiresAt != null) dto.setExpiresAt(expiresAt.toLocalDateTime());
 
-        Date issuedAt = rs.getDate("ISSUED_AT");
-        if (issuedAt != null) dto.setIssuedAt(issuedAt.toLocalDate());
+        Timestamp issuedAt = rs.getTimestamp("ISSUED_AT");
+        if (issuedAt != null) dto.setIssuedAt(issuedAt.toLocalDateTime());
 
         dto.setIsRevoked(rs.getString("IS_REVOKED"));
         return dto;
