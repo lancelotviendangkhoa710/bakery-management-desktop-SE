@@ -1,19 +1,19 @@
 package com.bakery.model.dto;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /** DTO ánh xạ bảng ACCOUNT_TOKEN. */
 public class AccountTokenDTO extends BaseDTO {
     private long tokenId;
     private int maTaiKhoan;
     private String tokenValue;
-    private LocalDate expiresAt;
-    private LocalDate issuedAt;
+    private LocalDateTime expiresAt;
+    private LocalDateTime issuedAt;
     private String isRevoked; // 'Y' hoặc 'N'
 
     public AccountTokenDTO() {}
 
-    public AccountTokenDTO(int maTaiKhoan, String tokenValue, LocalDate expiresAt) {
+    public AccountTokenDTO(int maTaiKhoan, String tokenValue, LocalDateTime expiresAt) {
         this.maTaiKhoan = maTaiKhoan;
         this.tokenValue = tokenValue;
         this.expiresAt = expiresAt;
@@ -29,11 +29,11 @@ public class AccountTokenDTO extends BaseDTO {
     public String getTokenValue() { return tokenValue; }
     public void setTokenValue(String tokenValue) { this.tokenValue = tokenValue; }
 
-    public LocalDate getExpiresAt() { return expiresAt; }
-    public void setExpiresAt(LocalDate expiresAt) { this.expiresAt = expiresAt; }
+    public LocalDateTime getExpiresAt() { return expiresAt; }
+    public void setExpiresAt(LocalDateTime expiresAt) { this.expiresAt = expiresAt; }
 
-    public LocalDate getIssuedAt() { return issuedAt; }
-    public void setIssuedAt(LocalDate issuedAt) { this.issuedAt = issuedAt; }
+    public LocalDateTime getIssuedAt() { return issuedAt; }
+    public void setIssuedAt(LocalDateTime issuedAt) { this.issuedAt = issuedAt; }
 
     public String getIsRevoked() { return isRevoked; }
     public void setIsRevoked(String isRevoked) { this.isRevoked = isRevoked; }
@@ -42,6 +42,6 @@ public class AccountTokenDTO extends BaseDTO {
     public boolean conHieuLuc() {
         return "N".equals(isRevoked)
                 && expiresAt != null
-                && !LocalDate.now().isAfter(expiresAt);
+                && !LocalDateTime.now().isAfter(expiresAt);
     }
 }
