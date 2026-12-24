@@ -13,27 +13,9 @@ import java.util.Map;
 
 public class ThongKeDAO extends BaseDAO {
 
+    // Báo cáo đồ án tổng hợp hóa đơn còn hiệu lực, không yêu cầu đối soát cọc lịch sử.
     private static final String NGUON_THU_RONG = "(SELECT NGAYXUATHD, MACA, TONGTIENTHANHTOAN FROM HOADON "
-            + "WHERE NVL(UPPER(TRANGTHAI), 'ACTIVE') <> 'CANCELLED' UNION ALL "
-            + "SELECT THOIDIEM AS NGAYXUATHD, MACA, "
-            + "CASE WHEN LOAIGD = 'THU_COC' THEN SOTIEN ELSE -SOTIEN END AS TONGTIENTHANHTOAN "
-            + "FROM GIAODICHCOCHOAN)";
-
-    private void kiemTraDoiSoatCoc(Connection conn) throws Exception {
-        try (PreparedStatement kiemTra = conn.prepareStatement(
-                "SELECT COUNT(*) FROM DONDATHANG D WHERE NVL(D.TIENDACOC, 0) > 0 "
-                + "AND NOT EXISTS (SELECT 1 FROM GIAODICHCOCHOAN G "
-                + "WHERE G.MADON = D.MADON AND G.LOAIGD = 'THU_COC')");
-                ResultSet chuaDoiSoat = kiemTra.executeQuery()) {
-            chuaDoiSoat.next();
-            int soDon = chuaDoiSoat.getInt(1);
-            if (soDon > 0) {
-                throw new IllegalStateException("Còn " + soDon
-                        + " đơn cọc lịch sử chưa đối soát. Cần bổ sung sổ thu/hoàn từ chứng từ "
-                        + "trước khi xem báo cáo thu ròng; xem docs/deposit-reconciliation.md.");
-            }
-        }
-    }
+            + "WHERE NVL(UPPER(TRANGTHAI), 'ACTIVE') <> 'CANCELLED')";
 
     /**
      * Mở connection với Isolation Level = SERIALIZABLE cho báo cáo.
@@ -54,7 +36,6 @@ public class ThongKeDAO extends BaseDAO {
         try (Connection conn = moKetNoi();
                 PreparedStatement pstmt = conn.prepareStatement(sql);
                 ResultSet rs = pstmt.executeQuery()) {
-            kiemTraDoiSoatCoc(conn);
             if (rs.next()) {
                 return rs.getDouble(1);
             }
@@ -69,7 +50,6 @@ public class ThongKeDAO extends BaseDAO {
         try (Connection conn = moKetNoi();
                 PreparedStatement pstmt = conn.prepareStatement(sql);
                 ResultSet rs = pstmt.executeQuery()) {
-            kiemTraDoiSoatCoc(conn);
             if (rs.next()) {
                 return rs.getDouble(1);
             }
@@ -104,7 +84,6 @@ public class ThongKeDAO extends BaseDAO {
         try (Connection conn = moKetNoi();
                 PreparedStatement pstmt = conn.prepareStatement(sql);
                 ResultSet rs = pstmt.executeQuery()) {
-            kiemTraDoiSoatCoc(conn);
             while (rs.next()) {
                 result.put(rs.getString(1), rs.getDouble(2));
             }
@@ -189,13 +168,11 @@ public class ThongKeDAO extends BaseDAO {
                 return getDoanhThuHomNay();
         }
 
-        // Thu ròng theo thời điểm giao dịch: hóa đơn chỉ thu phần còn lại sau cọc.
-        // Không suy đoán lịch sử thu/hoàn từ tổng cọc hoặc ghi chú phiếu thu chi.
+        // Dùng cùng nguồn hóa đơn cho tổng doanh thu, biểu đồ và Dashboard.
         String sql = "SELECT NVL(SUM(TONGTIENTHANHTOAN), 0) FROM " + NGUON_THU_RONG + " WHERE " + condition;
 
         try (Connection conn = moKetNoi();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            kiemTraDoiSoatCoc(conn);
             pstmt.setString(1, giaTri);
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next())
@@ -220,7 +197,6 @@ public class ThongKeDAO extends BaseDAO {
                     "WHERE TRUNC(NGAYXUATHD) = TO_DATE(?, 'DD/MM/YYYY') " +
                     "GROUP BY TO_NUMBER(TO_CHAR(NGAYXUATHD, 'HH24')) ORDER BY GIO";
             try (Connection conn = moKetNoi(); PreparedStatement ps = conn.prepareStatement(sql)) {
-                kiemTraDoiSoatCoc(conn);
                 ps.setString(1, giaTri);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next())
@@ -241,7 +217,6 @@ public class ThongKeDAO extends BaseDAO {
                     "WHERE (TRUNC(NGAYXUATHD) - TO_DATE(?, 'DD/MM/YYYY')) BETWEEN 0 AND 6 " +
                     "GROUP BY TRUNC(NGAYXUATHD) ORDER BY TRUNC(NGAYXUATHD)";
             try (Connection conn = moKetNoi(); PreparedStatement ps = conn.prepareStatement(sql)) {
-                kiemTraDoiSoatCoc(conn);
                 ps.setString(1, giaTri);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
@@ -275,7 +250,6 @@ public class ThongKeDAO extends BaseDAO {
             return getDoanhThu7NgayQua();
         }
         try (Connection conn = moKetNoi(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            kiemTraDoiSoatCoc(conn);
             pstmt.setString(1, giaTri);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next())
@@ -590,7 +564,6 @@ public class ThongKeDAO extends BaseDAO {
         try (Connection conn = moKetNoi();
                 PreparedStatement ps = conn.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery()) {
-            kiemTraDoiSoatCoc(conn);
             while (rs.next()) {
                 result.add(new String[] {
                         rs.getString("NGAY"),
@@ -807,7 +780,6 @@ public class ThongKeDAO extends BaseDAO {
 
         try (Connection conn = moKetNoi();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
-            kiemTraDoiSoatCoc(conn);
             ps.setString(1, String.valueOf(nam));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

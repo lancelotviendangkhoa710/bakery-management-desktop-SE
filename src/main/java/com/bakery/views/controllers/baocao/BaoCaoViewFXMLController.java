@@ -134,7 +134,7 @@ public class BaoCaoViewFXMLController extends BaseController {
             try {
                 Map<String, Double> data = thongKeService.getDoanhThu12ThangTrongNam(nam);
                 XYChart.Series<String, Number> series = new XYChart.Series<>();
-                series.setName("Thu ròng " + nam);
+                series.setName("Doanh thu " + nam);
                 for (Map.Entry<String, Double> entry : data.entrySet()) {
                     series.getData().add(new XYChart.Data<>(entry.getKey(), entry.getValue()));
                 }
@@ -337,7 +337,7 @@ public class BaoCaoViewFXMLController extends BaseController {
             case "MONTH"   -> "Theo ngày (" + giaTri + ")";
             case "QUARTER" -> "Theo tháng (Q" + giaTri + ")";
             case "YEAR"    -> "Theo tháng (" + giaTri + ")";
-            default        -> "Thu ròng";
+            default        -> "Doanh thu";
         };
         series.setName(seriesLabel);
         for (Map.Entry<String, Double> entry : chartData.entrySet()) {

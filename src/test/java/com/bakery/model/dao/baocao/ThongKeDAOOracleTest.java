@@ -16,13 +16,12 @@ import java.sql.ResultSet;
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Schema Oracle thử nghiệm đã cài đặt; không commit fixture hoặc ghi thông tin kết nối. */
 @EnabledIfEnvironmentVariable(named = "BAKERY_TEST_DB_CONFIG", matches = ".+")
 class ThongKeDAOOracleTest {
     @Test
-    @DisplayName("Thu ròng ghi nhận cọc và hoàn một phần đúng ngày, kỳ và ca, kể cả chuyển khoản")
+    @DisplayName("Doanh thu theo hóa đơn không bị chặn bởi cọc cũ và không cộng riêng thu/hoàn cọc")
     void getDoanhThu_cocVaHoanKhacNgay_dungKyVaCa() throws Exception {
         Properties cauHinh = new Properties();
         try (InputStream tep = Files.newInputStream(Path.of(System.getenv("BAKERY_TEST_DB_CONFIG")))) {
@@ -62,8 +61,8 @@ class ThongKeDAOOracleTest {
                         + "VALUES (CURRENT_TIMESTAMP + INTERVAL '1' DAY, "
                         + "(SELECT MIN(MANV) FROM NHANVIEN), "
                         + "(SELECT MIN(MATRANGTHAI) FROM TRANGTHAIDON WHERE TENTRANGTHAI = N'Hủy'), 1, 100000, 500000)", "MADON");
-                assertThrows(IllegalStateException.class, () -> dao.getDoanhThu("YEAR", "2090"),
-                        "Chặn báo cáo khi chưa đối soát cọc lịch sử");
+                assertEquals(truoc[5], dao.getDoanhThu("YEAR", "2090"), 0.001,
+                        "Cọc lịch sử chưa đối soát vẫn xem được báo cáo");
                 String themGiaoDich = "INSERT INTO GIAODICHCOCHOAN (MADON, THOIDIEM, MACA, MAPTTT, MANV, LOAIGD, SOTIEN) "
                         + "SELECT ?, TO_TIMESTAMP(?, 'DD/MM/YYYY'), ?, MAPTTT, "
                         + "(SELECT MIN(MANV) FROM NHANVIEN), ?, ? FROM PHUONGTHUCTT WHERE TENPTTT = ?";
@@ -82,17 +81,29 @@ class ThongKeDAOOracleTest {
                     lenh.setNString(6, "Chuyển khoản");
                     assertEquals(1, lenh.executeUpdate());
                 }
-                double[] mongDoi = { 100000, -40000, 60000, 100000, 100000, 60000, 100000, -40000 };
+                // Hóa đơn hợp lệ được tính một lần; hóa đơn hủy và sổ cọc không cộng vào báo cáo.
+                try (PreparedStatement lenh = ketNoi.prepareStatement(
+                        "INSERT INTO HOADON (MACA, NGAYXUATHD, TONGTIENTHANHTOAN, MAPTTT, TRANGTHAI) "
+                        + "SELECT ?, TO_TIMESTAMP('30/06/2090', 'DD/MM/YYYY'), ?, MIN(MAPTTT), ? FROM PHUONGTHUCTT")) {
+                    lenh.setLong(1, maCaThu);
+                    lenh.setInt(2, 250000);
+                    lenh.setString(3, "active");
+                    assertEquals(1, lenh.executeUpdate());
+                    lenh.setInt(2, 999999);
+                    lenh.setString(3, "CANCELLED");
+                    assertEquals(1, lenh.executeUpdate());
+                }
+                double[] mongDoi = { 250000, 0, 250000, 250000, 250000, 250000, 250000, 0 };
                 for (int i = 0; i < loai.length; i++) {
                     assertEquals(mongDoi[i], dao.getDoanhThu(loai[i], giaTri[i]) - truoc[i], 0.001,
                             loai[i] + " " + giaTri[i]);
                 }
-                assertEquals(100000, dao.getXuHuongDoanhThu("DAY", "30/06/2090").get("0h"), 0.001);
-                assertEquals(-40000, dao.getXuHuongDoanhThu("MONTH", "07/2090").get("01/07"), 0.001);
-                assertEquals(60000, dao.getXuHuongDoanhThu("WEEK", "30/06/2090")
+                assertEquals(250000, dao.getXuHuongDoanhThu("DAY", "30/06/2090").get("0h"), 0.001);
+                assertEquals(0, dao.getXuHuongDoanhThu("MONTH", "07/2090").values().stream().mapToDouble(Double::doubleValue).sum(), 0.001);
+                assertEquals(250000, dao.getXuHuongDoanhThu("WEEK", "30/06/2090")
                         .values().stream().mapToDouble(Double::doubleValue).sum(), 0.001);
-                assertEquals(100000, dao.getXuHuongDoanhThu("QUARTER", "2/2090").get("06/2090"), 0.001);
-                assertEquals(60000, dao.getDoanhThu12ThangTrongNam(2090)
+                assertEquals(250000, dao.getXuHuongDoanhThu("QUARTER", "2/2090").get("06/2090"), 0.001);
+                assertEquals(250000, dao.getDoanhThu12ThangTrongNam(2090)
                         .values().stream().mapToDouble(Double::doubleValue).sum(), 0.001);
                 double homNayTruoc = dao.getDoanhThuHomNay();
                 double bayNgayTruoc = dao.getDoanhThu7NgayQua().values().stream().mapToDouble(Double::doubleValue).sum();
@@ -102,9 +113,9 @@ class ThongKeDAOOracleTest {
                     lenh.setLong(1, maDon);
                     assertEquals(1, lenh.executeUpdate());
                 }
-                assertEquals(100000, dao.getDoanhThuHomNay() - homNayTruoc, 0.001);
-                assertEquals(100000, dao.getDoanhThu7NgayQua().values().stream().mapToDouble(Double::doubleValue).sum() - bayNgayTruoc, 0.001);
-                assertEquals(100000, dao.getThongKeTheoNgay().stream().mapToDouble(dong -> Double.parseDouble(dong[1])).sum() - bangTruoc, 0.001);
+                assertEquals(0, dao.getDoanhThuHomNay() - homNayTruoc, 0.001);
+                assertEquals(0, dao.getDoanhThu7NgayQua().values().stream().mapToDouble(Double::doubleValue).sum() - bayNgayTruoc, 0.001);
+                assertEquals(0, dao.getThongKeTheoNgay().stream().mapToDouble(dong -> Double.parseDouble(dong[1])).sum() - bangTruoc, 0.001);
             } finally {
                 ketNoi.rollback();
             }

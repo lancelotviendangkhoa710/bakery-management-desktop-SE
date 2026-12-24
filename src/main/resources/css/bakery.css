@@ -487,6 +487,10 @@
     -fx-padding: 10 12;
 }
 
+.checkout-item .label {
+    -fx-text-fill: #2C2C2A;
+}
+
 .checkout-qty-button {
     -fx-background-color: white;
     -fx-text-fill: #92400E;
