@@ -1,0 +1,81 @@
+@startuml thuc-the-tai-chinh
+' Nguồn đối chiếu: database/01_tables. Kiểu dữ liệu và khóa ghi theo CREATE TABLE.
+' Không vẽ khóa ngoại MANX (người xóa mềm) tới NHANVIEN để sơ đồ dễ đọc.
+title Lớp thực thể: Tài chính và đối soát
+skinparam dpi 150
+hide circle
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+class PHUONGTHUCTT <<entity>> {
+  {field} -MAPTTT: NUMBER {PK}
+  {field} -TENPTTT: NVARCHAR2(100)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class HOADON <<entity>> {
+  {field} -MAHD: NUMBER {PK}
+  {field} -MADON: NUMBER {FK}
+  {field} -MACA: NUMBER {FK}
+  {field} -NGAYXUATHD: TIMESTAMP
+  {field} -THUEVAT: NUMBER(5,2)
+  {field} -TONGTIENTHANHTOAN: NUMBER(15,2)
+  {field} -TIENHANGGOC: NUMBER(15,2)
+  {field} -MAPTTT: NUMBER {FK}
+  {field} -LOAIHD: NVARCHAR2(50)
+  {field} -TRANGTHAI: NVARCHAR2(50)
+}
+
+class LOAITHUCHI <<entity>> {
+  {field} -MALOAITHUCHI: NUMBER {PK}
+  {field} -TENLOAITHUCHI: NVARCHAR2(200)
+  {field} -PHANLOAI: NVARCHAR2(50)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class PHIEUTHUCHI <<entity>> {
+  {field} -MAPHIEUTC: NUMBER {PK}
+  {field} -NGAYTAO: TIMESTAMP
+  {field} -MALOAITHUCHI: NUMBER {FK}
+  {field} -SOTIEN: NUMBER(15,2)
+  {field} -MANV: NUMBER {FK}
+  {field} -MAHD: NUMBER {FK}
+  {field} -MAPN: NUMBER {FK}
+  {field} -MACA: NUMBER {FK}
+  {field} -GHICHU: NVARCHAR2(500)
+  {field} -TRANGTHAI: NVARCHAR2(50)
+  {field} -MAPTTT: NUMBER {FK}
+}
+
+class DOISOAT <<entity>> {
+  {field} -MACA: NUMBER {PK,FK}
+  {field} -TIENKHAIBAODAUCA: NUMBER(15,2)
+  {field} -TONGTIENHETHONG: NUMBER(15,2)
+  {field} -TIENTHUCTEDEM: NUMBER(15,2)
+  {field} -CHENHLECH: NUMBER(15,2)
+  {field} -LYDOCHENHLECH: NVARCHAR2(500)
+}
+
+class GIAODICHCOCHOAN <<entity>> {
+  {field} -MAGD: NUMBER {PK}
+  {field} -MADON: NUMBER {FK}
+  {field} -THOIDIEM: TIMESTAMP
+  {field} -MACA: NUMBER {FK}
+  {field} -MAPTTT: NUMBER {FK}
+  {field} -MANV: NUMBER {FK}
+  {field} -LOAIGD: VARCHAR2(10)
+  {field} -SOTIEN: NUMBER(15,2)
+}
+
+PHUONGTHUCTT "1" -- "*" HOADON
+LOAITHUCHI "1" -- "*" PHIEUTHUCHI
+HOADON "0..1" -- "*" PHIEUTHUCHI
+PHUONGTHUCTT "0..1" -- "*" PHIEUTHUCHI
+PHUONGTHUCTT "1" -- "*" GIAODICHCOCHOAN
+
+@enduml

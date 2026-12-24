@@ -1,0 +1,127 @@
+@startuml thuc-the-tong-quan
+' Nguồn đối chiếu: database/01_tables. Kiểu dữ liệu và khóa ghi theo CREATE TABLE.
+' Không vẽ khóa ngoại MANX (người xóa mềm) tới NHANVIEN để sơ đồ dễ đọc.
+' Thuộc tính của từng lớp nằm trong 5 tệp thuc-the-<nhóm>.puml.
+title Sơ đồ lớp thực thể 3K Bakery (40 lớp)
+skinparam dpi 150
+hide circle
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+hide empty members
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 60
+
+package "Nhân sự và phân quyền" {
+  class NHANVIEN <<entity>>
+  class TAIKHOAN <<entity>>
+  class VAITRO <<entity>>
+  class TAIKHOAN_VAITRO <<entity>>
+  class CHUCNANG <<entity>>
+  class VAITRO_CHUCNANG <<entity>>
+  class ACCOUNT_TOKEN <<entity>>
+  class HOATDONGNHANVIEN <<entity>>
+  class CALAMVIEC <<entity>>
+}
+
+package "Sản phẩm và công thức" {
+  class DANHMUCSP <<entity>>
+  class SANPHAM <<entity>>
+  class KICHCOBANH <<entity>>
+  class COTBANH <<entity>>
+  class NHANBANH <<entity>>
+  class KIEUTRANGTRI <<entity>>
+  class CONGTHUC <<entity>>
+  class NGUYENLIEU <<entity>>
+  class DONVITINH <<entity>>
+}
+
+package "Kho và sản xuất" {
+  class NHACUNGCAP <<entity>>
+  class PHIEUNHAPKHO <<entity>>
+  class CTPHIEUNHAP <<entity>>
+  class PHIEUXUATKHO <<entity>>
+  class CTPHIEUXUAT_NL <<entity>>
+  class CTPHIEUXUAT_TP <<entity>>
+  class MESANXUAT <<entity>>
+  class NANGLUCSANXUAT <<entity>>
+}
+
+package "Khách hàng và đơn hàng" {
+  class HANGTHANHVIEN <<entity>>
+  class KHACHHANG <<entity>>
+  class TRANGTHAIDON <<entity>>
+  class DONDATHANG <<entity>>
+  class CTDONHANG <<entity>>
+  class CTDONTUYCHINH <<entity>>
+  class LICHSUDONHANG <<entity>>
+  class PHANBOME_DONHANG <<entity>>
+}
+
+package "Tài chính và đối soát" {
+  class PHUONGTHUCTT <<entity>>
+  class HOADON <<entity>>
+  class LOAITHUCHI <<entity>>
+  class PHIEUTHUCHI <<entity>>
+  class DOISOAT <<entity>>
+  class GIAODICHCOCHOAN <<entity>>
+}
+
+NHANVIEN "1" -- "*" TAIKHOAN
+TAIKHOAN "1" -- "*" TAIKHOAN_VAITRO
+VAITRO "1" -- "*" TAIKHOAN_VAITRO
+VAITRO "1" -- "*" VAITRO_CHUCNANG
+CHUCNANG "1" -- "*" VAITRO_CHUCNANG
+TAIKHOAN "1" -- "*" ACCOUNT_TOKEN
+NHANVIEN "1" -- "*" HOATDONGNHANVIEN
+NHANVIEN "1" -- "*" CALAMVIEC
+DANHMUCSP "1" -- "*" SANPHAM
+SANPHAM "1" *-- "*" CONGTHUC
+NGUYENLIEU "1" -- "*" CONGTHUC
+DONVITINH "1" -- "*" NGUYENLIEU
+NHANVIEN "1" -- "*" PHIEUNHAPKHO
+NHACUNGCAP "1" -- "*" PHIEUNHAPKHO
+PHIEUNHAPKHO "1" *-- "*" CTPHIEUNHAP
+NGUYENLIEU "1" -- "*" CTPHIEUNHAP
+NHANVIEN "1" -- "*" PHIEUXUATKHO
+PHIEUXUATKHO "1" *-- "*" CTPHIEUXUAT_NL
+CTPHIEUNHAP "1" -- "*" CTPHIEUXUAT_NL
+PHIEUXUATKHO "1" *-- "*" CTPHIEUXUAT_TP
+SANPHAM "1" -- "*" CTPHIEUXUAT_TP
+SANPHAM "1" -- "*" MESANXUAT
+NHANVIEN "1" -- "*" MESANXUAT
+PHIEUXUATKHO "1" -- "*" MESANXUAT
+HANGTHANHVIEN "0..1" -- "*" KHACHHANG
+KHACHHANG "0..1" -- "*" DONDATHANG
+NHANVIEN "1" -- "*" DONDATHANG
+TRANGTHAIDON "1" -- "*" DONDATHANG
+DONDATHANG "1" *-- "*" CTDONHANG
+SANPHAM "1" -- "*" CTDONHANG
+DONDATHANG "1" *-- "*" CTDONTUYCHINH
+SANPHAM "1" -- "*" CTDONTUYCHINH
+KICHCOBANH "0..1" -- "*" CTDONTUYCHINH
+COTBANH "0..1" -- "*" CTDONTUYCHINH
+NHANBANH "0..1" -- "*" CTDONTUYCHINH
+KIEUTRANGTRI "0..1" -- "*" CTDONTUYCHINH
+DONDATHANG "1" -- "*" LICHSUDONHANG
+NHANVIEN "1" -- "*" LICHSUDONHANG
+CTDONHANG "1" -- "*" PHANBOME_DONHANG
+MESANXUAT "1" -- "*" PHANBOME_DONHANG
+DONDATHANG "0..1" -- "*" HOADON
+CALAMVIEC "1" -- "*" HOADON
+PHUONGTHUCTT "1" -- "*" HOADON
+LOAITHUCHI "1" -- "*" PHIEUTHUCHI
+NHANVIEN "1" -- "*" PHIEUTHUCHI
+HOADON "0..1" -- "*" PHIEUTHUCHI
+PHIEUNHAPKHO "0..1" -- "*" PHIEUTHUCHI
+PHUONGTHUCTT "0..1" -- "*" PHIEUTHUCHI
+CALAMVIEC "0..1" -- "*" PHIEUTHUCHI
+CALAMVIEC "1" -- "0..1" DOISOAT
+DONDATHANG "1" -- "*" GIAODICHCOCHOAN
+CALAMVIEC "1" -- "*" GIAODICHCOCHOAN
+PHUONGTHUCTT "1" -- "*" GIAODICHCOCHOAN
+NHANVIEN "1" -- "*" GIAODICHCOCHOAN
+
+@enduml

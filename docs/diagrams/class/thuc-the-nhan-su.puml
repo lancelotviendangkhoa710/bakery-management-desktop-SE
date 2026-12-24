@@ -1,0 +1,99 @@
+@startuml thuc-the-nhan-su
+' Nguồn đối chiếu: database/01_tables. Kiểu dữ liệu và khóa ghi theo CREATE TABLE.
+' Không vẽ khóa ngoại MANX (người xóa mềm) tới NHANVIEN để sơ đồ dễ đọc.
+title Lớp thực thể: Nhân sự và phân quyền
+skinparam dpi 150
+hide circle
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+class NHANVIEN <<entity>> {
+  {field} -MANV: NUMBER {PK}
+  {field} -HOTEN: NVARCHAR2(100)
+  {field} -NGAYSINH: DATE
+  {field} -SDT: VARCHAR2(15)
+  {field} -TRANGTHAILAMVIEC: NUMBER(1)
+}
+
+class TAIKHOAN <<entity>> {
+  {field} -MATAIKHOAN: NUMBER {PK}
+  {field} -MANV: NUMBER {FK}
+  {field} -TENDANGNHAP: VARCHAR2(50)
+  {field} -MATKHAU: VARCHAR2(255)
+  {field} -EMAIL: VARCHAR2(100)
+  {field} -TRANGTHAITK: NUMBER(1)
+  {field} -NGAYTAO: TIMESTAMP
+}
+
+class VAITRO <<entity>> {
+  {field} -MAVAITRO: NUMBER {PK}
+  {field} -TENVAITRO: NVARCHAR2(100)
+  {field} -MOTA: NVARCHAR2(500)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER
+}
+
+class TAIKHOAN_VAITRO <<entity>> {
+  {field} -MATAIKHOAN: NUMBER {PK,FK}
+  {field} -MAVAITRO: NUMBER {PK,FK}
+}
+
+class CHUCNANG <<entity>> {
+  {field} -MACHUCNANG: NUMBER {PK}
+  {field} -TENCHUCNANG: NVARCHAR2(100)
+  {field} -MOTA: NVARCHAR2(500)
+  {field} -MODULE: VARCHAR2(50)
+}
+
+class VAITRO_CHUCNANG <<entity>> {
+  {field} -MAVAITRO: NUMBER {PK,FK}
+  {field} -MACHUCNANG: NUMBER {PK,FK}
+  {field} -CAN_VIEW: NUMBER(1)
+  {field} -CAN_ADD: NUMBER(1)
+  {field} -CAN_EDIT: NUMBER(1)
+  {field} -CAN_DELETE: NUMBER(1)
+  {field} -CAN_DOWNLOAD: NUMBER(1)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -CREATED_AT: TIMESTAMP
+}
+
+class ACCOUNT_TOKEN <<entity>> {
+  {field} -TOKEN_ID: NUMBER(20) {PK}
+  {field} -MATAIKHOAN: NUMBER {FK}
+  {field} -TOKEN_VALUE: VARCHAR2(500 CHAR)
+  {field} -EXPIRES_AT: DATE
+  {field} -ISSUED_AT: DATE
+  {field} -IS_REVOKED: CHAR(1)
+}
+
+class HOATDONGNHANVIEN <<entity>> {
+  {field} -MAHOATDONG: NUMBER {PK}
+  {field} -MANV: NUMBER {FK}
+  {field} -NHOM: VARCHAR2(50)
+  {field} -HANHDONG: NVARCHAR2(200)
+  {field} -ENTITY_ID: NUMBER
+  {field} -THOIGIAN: TIMESTAMP
+}
+
+class CALAMVIEC <<entity>> {
+  {field} -MACA: NUMBER {PK}
+  {field} -MANV: NUMBER {FK}
+  {field} -MAMAYPOS: VARCHAR(10)
+  {field} -THOIGIANMOCA: TIMESTAMP
+  {field} -THOIGIANDONGCA: TIMESTAMP
+  {field} -TRANGTHAI: NVARCHAR2(50)
+}
+
+NHANVIEN "1" -- "*" TAIKHOAN
+TAIKHOAN "1" -- "*" TAIKHOAN_VAITRO
+VAITRO "1" -- "*" TAIKHOAN_VAITRO
+VAITRO "1" -- "*" VAITRO_CHUCNANG
+CHUCNANG "1" -- "*" VAITRO_CHUCNANG
+TAIKHOAN "1" -- "*" ACCOUNT_TOKEN
+NHANVIEN "1" -- "*" HOATDONGNHANVIEN
+NHANVIEN "1" -- "*" CALAMVIEC
+
+@enduml
