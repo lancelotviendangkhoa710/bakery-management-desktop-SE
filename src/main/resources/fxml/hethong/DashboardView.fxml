@@ -41,7 +41,7 @@
                         <VBox styleClass="kpi-mini-box" alignment="CENTER">
                             <Label text="💰" styleClass="kpi-mini-icon"/>
                             <Label fx:id="lblKpiDoanhThu" text="—" styleClass="kpi-mini-value"/>
-                            <Label text="Thu ròng hôm nay" styleClass="kpi-mini-label"/>
+                            <Label text="Doanh thu hôm nay" styleClass="kpi-mini-label"/>
                         </VBox>
                     </HBox>
                 </VBox>
@@ -85,7 +85,7 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="12">
                     <Label text="📈" styleClass="kpi-mini-icon"/>
-                    <Label text="Thu ròng 7 ngày gần nhất" styleClass="lbl-title-card"/>
+                    <Label text="Doanh thu 7 ngày gần nhất" styleClass="lbl-title-card"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Label fx:id="lblCapNhatChart" text="" styleClass="lbl-small"/>
                 </HBox>
@@ -96,7 +96,7 @@
                         <CategoryAxis fx:id="axisNgay" label="Ngày" tickLabelRotation="0"/>
                     </xAxis>
                     <yAxis>
-                        <NumberAxis fx:id="axisDoanhThu" label="Thu ròng (đ)" forceZeroInRange="true"/>
+                        <NumberAxis fx:id="axisDoanhThu" label="Doanh thu (đ)" forceZeroInRange="true"/>
                     </yAxis>
                 </LineChart>
             </VBox>
@@ -116,7 +116,7 @@
             <TableView fx:id="tblThongKe" styleClass="table-view, dash-table" prefHeight="220">
                 <columns>
                     <TableColumn fx:id="colNgay"          text="Ngày"           prefWidth="90"/>
-                    <TableColumn fx:id="colDoanhThu"      text="Thu ròng"      prefWidth="160"/>
+                    <TableColumn fx:id="colDoanhThu"      text="Doanh thu"      prefWidth="160"/>
                     <TableColumn fx:id="colDonHoanThanh"  text="Đơn hoàn thành" prefWidth="140"/>
                     <TableColumn fx:id="colDonHuy"        text="Đơn hủy"        prefWidth="100"/>
                     <TableColumn fx:id="colTongDon"       text="Tổng đơn"       prefWidth="100"/>

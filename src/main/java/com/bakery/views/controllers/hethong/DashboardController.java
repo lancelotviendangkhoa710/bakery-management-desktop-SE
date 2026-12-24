@@ -103,7 +103,7 @@ public class DashboardController implements Initializable {
 
     private void khoiTaoChart() {
         axisNgay.setLabel("Ngày");
-        axisDoanhThu.setLabel("Thu ròng (đ)");
+        axisDoanhThu.setLabel("Doanh thu (đ)");
         axisDoanhThu.setForceZeroInRange(true);
         axisDoanhThu.setTickLabelFormatter(new javafx.util.StringConverter<Number>() {
             @Override public String toString(Number n) {
@@ -182,7 +182,7 @@ public class DashboardController implements Initializable {
         }
         DateTimeFormatter fmtNhan = DateTimeFormatter.ofPattern("dd/MM");
         XYChart.Series<String, Number> series = new XYChart.Series<>();
-        series.setName("Thu ròng");
+        series.setName("Doanh thu");
         for (int i = 6; i >= 0; i--) {
             String nhan = LocalDate.now().minusDays(i).format(fmtNhan);
             series.getData().add(new XYChart.Data<>(nhan, mapData.getOrDefault(nhan, 0.0)));
