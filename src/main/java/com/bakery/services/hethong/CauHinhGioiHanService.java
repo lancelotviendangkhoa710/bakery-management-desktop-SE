@@ -20,6 +20,11 @@ public class CauHinhGioiHanService {
         return dao.layDanhSachCauHinh();
     }
 
+    /** Trả về giới hạn và số bánh đã nhận của ngày sản xuất, hoặc null nếu ngày đó chưa cấu hình. */
+    public CauHinhGioiHanDTO layTheoNgay(LocalDate ngaySanXuat) throws Exception {
+        return dao.layTheoNgay(ngaySanXuat);
+    }
+
     /**
      * Lưu giới hạn cho ngày sản xuất.
      * @param ngaySanXuat ngày áp dụng giới hạn (không được là quá khứ)
