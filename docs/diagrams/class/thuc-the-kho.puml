@@ -1,0 +1,86 @@
+@startuml thuc-the-kho
+' Nguồn đối chiếu: database/01_tables. Kiểu dữ liệu và khóa ghi theo CREATE TABLE.
+' Không vẽ khóa ngoại MANX (người xóa mềm) tới NHANVIEN để sơ đồ dễ đọc.
+title Lớp thực thể: Kho và sản xuất
+skinparam dpi 150
+hide circle
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+class NHACUNGCAP <<entity>> {
+  {field} -MANCC: NUMBER {PK}
+  {field} -TENNCC: NVARCHAR2(200)
+  {field} -SDT: VARCHAR2(15)
+  {field} -DIACHI: NVARCHAR2(255)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class PHIEUNHAPKHO <<entity>> {
+  {field} -MAPN: NUMBER {PK}
+  {field} -NGAYNHAP: TIMESTAMP
+  {field} -MANV: NUMBER {FK}
+  {field} -MANCC: NUMBER {FK}
+  {field} -TONGTIENNHAP: NUMBER(15,2)
+}
+
+class CTPHIEUNHAP <<entity>> {
+  {field} -MALO: NUMBER {PK}
+  {field} -MAPN: NUMBER {FK}
+  {field} -MANL: NUMBER {FK}
+  {field} -SOLUONG: NUMBER(10,2)
+  {field} -DONGIA: NUMBER(15,2)
+  {field} -SOLUONGCONLAI: NUMBER(10,2)
+  {field} -NGAYSANXUAT: DATE
+  {field} -HANSUDUNG: DATE
+  {field} -MAVACH_LO: VARCHAR2(100)
+}
+
+class PHIEUXUATKHO <<entity>> {
+  {field} -MAPX: NUMBER {PK}
+  {field} -NGAYXUAT: TIMESTAMP
+  {field} -LYDOXUAT: NVARCHAR2(500)
+  {field} -MANV: NUMBER {FK}
+}
+
+class CTPHIEUXUAT_NL <<entity>> {
+  {field} -MAPX: NUMBER {PK,FK}
+  {field} -MALO: NUMBER {PK,FK}
+  {field} -SOLUONG: NUMBER(10,2)
+}
+
+class CTPHIEUXUAT_TP <<entity>> {
+  {field} -MAPX: NUMBER {PK,FK}
+  {field} -MASP: NUMBER {PK,FK}
+  {field} -SOLUONG: NUMBER(10,2)
+  {field} -DONGIAVON: NUMBER(15,2)
+}
+
+class MESANXUAT <<entity>> {
+  {field} -MAME: NUMBER {PK}
+  {field} -MASP: NUMBER {FK}
+  {field} -SOLUONGSANXUAT: NUMBER(10,2)
+  {field} -NGAYSANXUAT: TIMESTAMP
+  {field} -MANV: NUMBER {FK}
+  {field} -MAPX: NUMBER {FK}
+  {field} -HANSUDUNG: DATE
+  {field} -SOLUONGCONLAI: NUMBER(10,2)
+}
+
+class NANGLUCSANXUAT <<entity>> {
+  {field} -NGAYSANXUAT: DATE {PK}
+  {field} -GIOIHANSOBANH: NUMBER(10,0)
+  {field} -SOBANHDANHAN: NUMBER(10,0)
+}
+
+NHACUNGCAP "1" -- "*" PHIEUNHAPKHO
+PHIEUNHAPKHO "1" *-- "*" CTPHIEUNHAP
+PHIEUXUATKHO "1" *-- "*" CTPHIEUXUAT_NL
+CTPHIEUNHAP "1" -- "*" CTPHIEUXUAT_NL
+PHIEUXUATKHO "1" *-- "*" CTPHIEUXUAT_TP
+PHIEUXUATKHO "1" -- "*" MESANXUAT
+
+@enduml

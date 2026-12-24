@@ -1,0 +1,101 @@
+@startuml thuc-the-san-pham
+' Nguồn đối chiếu: database/01_tables. Kiểu dữ liệu và khóa ghi theo CREATE TABLE.
+' Không vẽ khóa ngoại MANX (người xóa mềm) tới NHANVIEN để sơ đồ dễ đọc.
+title Lớp thực thể: Sản phẩm và công thức
+skinparam dpi 150
+hide circle
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+class DANHMUCSP <<entity>> {
+  {field} -MADM: NUMBER {PK}
+  {field} -TENDM: NVARCHAR2(100)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class SANPHAM <<entity>> {
+  {field} -MASP: NUMBER {PK}
+  {field} -MADM: NUMBER {FK}
+  {field} -TENSP: NVARCHAR2(200)
+  {field} -GIAVON: NUMBER(15,2)
+  {field} -GIABAN: NUMBER(15,2)
+  {field} -HINHANH: VARCHAR2(500)
+  {field} -CHOPHEPTUYCHINH: NUMBER(1)
+  {field} -THOIGIANBAOQUAN: NUMBER(5,0)
+  {field} -SOLUONGTON: NUMBER(10,2)
+  {field} -PHIENBAN: NUMBER(10,0)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -THOIGIANCHUANBI: NUMBER
+  {field} -MANX: NUMBER {FK}
+}
+
+class KICHCOBANH <<entity>> {
+  {field} -MAKC: NUMBER {PK}
+  {field} -TENKC: NVARCHAR2(50)
+  {field} -PHUPHI: NUMBER(15,2)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class COTBANH <<entity>> {
+  {field} -MACOT: NUMBER {PK}
+  {field} -TENCOT: NVARCHAR2(100)
+  {field} -PHUPHI: NUMBER(15,2)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class NHANBANH <<entity>> {
+  {field} -MANHAN: NUMBER {PK}
+  {field} -TENNHAN: NVARCHAR2(100)
+  {field} -PHUPHI: NUMBER(15,2)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class KIEUTRANGTRI <<entity>> {
+  {field} -MATRANGTRI: NUMBER {PK}
+  {field} -TENTRANGTRI: NVARCHAR2(100)
+  {field} -PHUPHI: NUMBER(15,2)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class CONGTHUC <<entity>> {
+  {field} -MASP: NUMBER {PK,FK}
+  {field} -MANL: NUMBER {PK,FK}
+  {field} -SOLUONGTIEUHAO: NUMBER(10,3)
+}
+
+class NGUYENLIEU <<entity>> {
+  {field} -MANL: NUMBER {PK}
+  {field} -TENNL: NVARCHAR2(200)
+  {field} -XUATXU: NVARCHAR2(100)
+  {field} -MADVT: NUMBER {FK}
+  {field} -GIAVONTRUNGBINH: NUMBER(15,2)
+  {field} -MUCTONANTOAN: NUMBER(10,2)
+  {field} -SOLUONGTONTONG: NUMBER(10,2)
+  {field} -DATCHUANVSATTP: NUMBER(1)
+  {field} -HESOQUYDOI: NUMBER(15,4)
+  {field} -PHIENBAN: NUMBER(10,0)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+class DONVITINH <<entity>> {
+  {field} -MADVT: NUMBER {PK}
+  {field} -TENDVT: NVARCHAR2(50)
+  {field} -THOIDIEMXOA: TIMESTAMP
+  {field} -MANX: NUMBER {FK}
+}
+
+DANHMUCSP "1" -- "*" SANPHAM
+SANPHAM "1" *-- "*" CONGTHUC
+NGUYENLIEU "1" -- "*" CONGTHUC
+DONVITINH "1" -- "*" NGUYENLIEU
+
+@enduml
