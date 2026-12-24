@@ -15,7 +15,7 @@
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="report-header">
             <VBox spacing="4">
                 <Label text="📊 Báo cáo &amp; Sổ quỹ" styleClass="lbl-title-screen"/>
-                <Label text="Thu ròng = thu hóa đơn + thu cọc − hoàn cọc; theo ngày thu/hoàn, gồm mọi phương thức thanh toán" styleClass="lbl-body" wrapText="true"/>
+                <Label text="Doanh thu từ hóa đơn chưa hủy theo ngày xuất hóa đơn; xem lịch sử thu chi tại tab Sổ quỹ" styleClass="lbl-body" wrapText="true"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
         </HBox>
@@ -25,7 +25,7 @@
     <center>
         <TabPane fx:id="tabPaneBaoCao" tabClosingPolicy="UNAVAILABLE" styleClass="modern-tab-pane">
             <tabs>
-                <Tab fx:id="tabThongKeKinhDoanh" text="📈  Thu ròng">
+                <Tab fx:id="tabThongKeKinhDoanh" text="📈  Doanh thu">
                     <content>
                         <ScrollPane fitToWidth="true" styleClass="report-scroll">
                             <VBox spacing="24" style="-fx-padding: 20 40 40 40;">
@@ -68,7 +68,7 @@
                                             <Region HBox.hgrow="ALWAYS"/>
                                             <Label text="+12.5% ↗" visible="false" managed="false" styleClass="kpi-badge-up"/>
                                         </HBox>
-                                        <Label text="THU RÒNG" styleClass="kpi-label"/>
+                                        <Label text="DOANH THU" styleClass="kpi-label"/>
                                         <Label fx:id="lblDoanhThu" text="0đ" styleClass="kpi-value"/>
                                         <Label fx:id="lblChenhLechDoanhThu" text="Thu hóa đơn + cọc − hoàn cọc"
                                                styleClass="kpi-sub"/>
@@ -116,7 +116,7 @@
                                     <HBox alignment="CENTER_LEFT" spacing="12">
                                         <Label text="📈" style="-fx-font-size: 18px;"/>
                                         <VBox>
-                                            <Label text="Biểu đồ thu ròng" styleClass="lbl-medium-bold"/>
+                                            <Label text="Biểu đồ doanh thu" styleClass="lbl-medium-bold"/>
                                             <Label text="Dòng tiền theo kỳ đang chọn"
                                                    style="-fx-text-fill: #6B7280; -fx-font-size: 12px;"/>
                                         </VBox>
@@ -125,7 +125,7 @@
                                                legendVisible="true" createSymbols="true"
                                                animated="true">
                                         <xAxis><CategoryAxis side="BOTTOM" label="Thời gian"/></xAxis>
-                                        <yAxis><NumberAxis side="LEFT" label="Thu ròng (VNĐ)"/></yAxis>
+                                        <yAxis><NumberAxis side="LEFT" label="Doanh thu (VNĐ)"/></yAxis>
                                     </LineChart>
                                 </VBox>
 
@@ -159,7 +159,7 @@
                                         <BarChart fx:id="revenueBarChart" prefHeight="260"
                                                   legendVisible="false" animated="true">
                                             <xAxis><CategoryAxis side="BOTTOM" label="Danh mục"/></xAxis>
-                                            <yAxis><NumberAxis side="LEFT" label="Thu ròng (VNĐ)"/></yAxis>
+                                            <yAxis><NumberAxis side="LEFT" label="Doanh thu (VNĐ)"/></yAxis>
                                         </BarChart>
                                     </VBox>
                                 </HBox>
@@ -207,7 +207,7 @@
                                         <HBox alignment="CENTER_LEFT" spacing="12">
                                             <Label text="📅" style="-fx-font-size: 18px;"/>
                                             <VBox HBox.hgrow="ALWAYS">
-                                                <Label text="Thu ròng theo tháng" styleClass="lbl-medium-bold"/>
+                                                <Label text="Doanh thu theo tháng" styleClass="lbl-medium-bold"/>
                                                 <Label text="So sánh 12 tháng trong năm"
                                                        style="-fx-text-fill: #6B7280; -fx-font-size: 12px;"/>
                                             </VBox>
@@ -216,7 +216,7 @@
                                         <BarChart fx:id="monthlyBarChart" prefHeight="280"
                                                   legendVisible="false" animated="true">
                                             <xAxis><CategoryAxis side="BOTTOM" label="Tháng"/></xAxis>
-                                            <yAxis><NumberAxis side="LEFT" label="Thu ròng (VNĐ)"/></yAxis>
+                                            <yAxis><NumberAxis side="LEFT" label="Doanh thu (VNĐ)"/></yAxis>
                                         </BarChart>
                                     </VBox>
 

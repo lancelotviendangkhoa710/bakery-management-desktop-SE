@@ -1,5 +1,14 @@
 # Đối soát sổ thu và hoàn cọc
 
+> **Cập nhật chế độ đồ án:** Báo cáo và Dashboard hiện tổng hợp
+> `HOADON.TONGTIENTHANHTOAN` theo ngày xuất hóa đơn và ca, bỏ qua hóa đơn
+> `CANCELLED`. Không yêu cầu đối soát cọc lịch sử để xem dữ liệu; không cộng
+> riêng giao dịch thu/hoàn cọc vào doanh thu. Sổ quỹ tiếp tục hiển thị các phiếu
+> thu chi đã có. Không cần chạy migration hay sửa dữ liệu để mở báo cáo.
+>
+> Phần dưới mô tả quy trình đối soát của phiên bản thu ròng trước đây, chỉ giữ
+> để tham khảo khi cần kiểm tra chứng từ; không còn là điều kiện mở báo cáo.
+
 Báo cáo thu ròng ghi nhận tiền theo ngày, giờ và ca thực thu hoặc thực hoàn:
 cọc ngày 30/6 là +100.000; hoàn ngày 1/7 là -40.000. Hóa đơn chỉ cộng phần thu
 còn lại. Các khoản chi vận hành không nằm trong chỉ tiêu này.
@@ -50,7 +59,7 @@ tránh cộng trùng két. Sổ hiện hỗ trợ một dòng thu và một dòn
 nếu lịch sử có nhiều lần giao dịch, cần người quản trị xử lý mô hình dữ liệu
 trước, không gộp khác ngày hoặc khác ca thành một dòng giả.
 
-Báo cáo bị chặn toàn cục khi còn đơn có cọc nhưng thiếu dòng `THU_COC`, bởi chưa
+Ở phiên bản thu ròng cũ, báo cáo bị chặn toàn cục khi còn đơn có cọc nhưng thiếu dòng `THU_COC`, bởi chưa
 biết giao dịch thiếu thuộc kỳ nào. Kiểm tra này không thay thế việc xác nhận đủ
 chứng từ hoàn: người đối soát phải rà soát cả hai chiều trước khi bàn giao.
 
@@ -63,5 +72,6 @@ trỏ tới file cục bộ chứa `db.url`, `db.user`, `db.password`, rồi ch�
 mvn "-Dtest=ThongKeDAOOracleTest" test
 ```
 
-Test rollback toàn bộ fixture; không chạy trên schema kinh doanh. CI không có
+Test hiện kiểm tra doanh thu theo hóa đơn, loại hóa đơn hủy và vẫn xem được khi
+cọc lịch sử chưa đối soát. Test rollback toàn bộ fixture; không chạy trên schema kinh doanh. CI không có
 biến này sẽ bỏ qua test Oracle và vẫn chạy unit tests.
