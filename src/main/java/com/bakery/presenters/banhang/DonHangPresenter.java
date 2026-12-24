@@ -20,11 +20,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.bakery.utils.ThueConstants;
 import com.bakery.utils.UserSession;
 
 public class DonHangPresenter {
-    private static final double THUE_VAT = 0.085;
-
     private final IDonHangView view;
     private final DonHangService orderService;
     // Phương án A: Presenter gọi dialog qua interface factory
@@ -543,7 +542,7 @@ public class DonHangPresenter {
                 double tongTienGoc = donHienTai.getTongTienHDBan() != null ? donHienTai.getTongTienHDBan().doubleValue()
                         : 0.0;
                 double daCoc = donHienTai.getTienDaCoc() != null ? donHienTai.getTienDaCoc().doubleValue() : 0.0;
-                double tongTienCoThue = Math.round(tongTienGoc * (1 + THUE_VAT)
+                double tongTienCoThue = Math.round(tongTienGoc * (1 + ThueConstants.THUE_VAT)
                         * (1 - donHienTai.getPhanTramGiamGia() / 100));
                 double conLai = Math.max(0, tongTienCoThue - daCoc);
 

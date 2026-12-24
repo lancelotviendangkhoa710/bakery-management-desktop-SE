@@ -7,6 +7,7 @@ import com.bakery.model.dto.kho.SanPhamDTO;
 import com.bakery.utils.CurrencyFormatter;
 import com.bakery.utils.JasperReportUtils;
 import com.bakery.utils.ReportPathUtils;
+import com.bakery.utils.ThueConstants;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -100,8 +101,8 @@ public class HoaDonViewFXMLController extends BaseController {
             }
         }
 
-        // Task 1.5: Lấy thuế VAT từ DTO thay vì hardcode 0.085 trong View
-        double phanTramThue = hoaDon.getThueVAT() > 0 ? hoaDon.getThueVAT() / 100.0 : 0.085;
+        // Ưu tiên thuế VAT lưu trên hóa đơn; hóa đơn chưa có thì dùng mức chung
+        double phanTramThue = hoaDon.getThueVAT() > 0 ? hoaDon.getThueVAT() / 100.0 : ThueConstants.THUE_VAT;
         double tienThue     = tongHangThucTe * phanTramThue;
         double tongSauThue  = tongHangThucTe + tienThue;
         double giamGiaChuan = Math.max(0, tongSauThue - tongTienHD);

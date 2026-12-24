@@ -8,6 +8,7 @@ import com.bakery.model.dto.banhang.DonDatHangDTO;
 import com.bakery.model.dto.banhang.HoaDonDTO;
 import com.bakery.model.dto.banhang.YeuCauTaoDonHangDTO;
 import com.bakery.utils.SessionContext;
+import com.bakery.utils.ThueConstants;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 
@@ -17,9 +18,6 @@ import java.sql.SQLException;
  * (SRP – Single Responsibility Principle)
  */
 public class ThanhToanService {
-
-    /** Thuế VAT mặc định — đổi 1 chỗ áp dụng toàn service. */
-    private static final double THUE_VAT = 0.085;
 
     private final HoaDonDAO hoaDonDAO;
     private final QuanLyDonHangService quanLyDonHangService;
@@ -50,7 +48,7 @@ public class ThanhToanService {
         double subtotal = request.getItems().stream()
                 .mapToDouble(i -> i.getDonGia() * i.getSoLuong())
                 .sum();
-        return subtotal * (1 + THUE_VAT);
+        return subtotal * (1 + ThueConstants.THUE_VAT);
     }
 
     /**
@@ -142,7 +140,7 @@ public class ThanhToanService {
 
         double tongTienGoc = donHang.getTongTienHDBan() != null ? donHang.getTongTienHDBan().doubleValue() : 0.0;
         double tienCoc = donHang.getTienDaCoc() != null ? donHang.getTienDaCoc().doubleValue() : 0.0;
-        double tongTienCoThue = Math.round(tongTienGoc * (1 + THUE_VAT)
+        double tongTienCoThue = Math.round(tongTienGoc * (1 + ThueConstants.THUE_VAT)
                 * (1 - donHang.getPhanTramGiamGia() / 100));
         double tongTienConLai = Math.max(0, tongTienCoThue - tienCoc);
 
@@ -192,7 +190,7 @@ public class ThanhToanService {
         HoaDonDTO hd = new HoaDonDTO();
         hd.setMaDon(maDon);
         hd.setMaCa(SessionContext.getInstance().getMaCa());
-        hd.setThueVAT(THUE_VAT * 100);
+        hd.setThueVAT(ThueConstants.THUE_VAT * 100);
         hd.setTienHangGoc(java.math.BigDecimal.valueOf(tienGoc));
         hd.setTongTienThanhToan(java.math.BigDecimal.valueOf(soTien));
         hd.setMaPTTT(maPTTT);
