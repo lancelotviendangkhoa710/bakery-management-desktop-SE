@@ -67,6 +67,7 @@ public class QuanLyDonHangService {
             }
             return maDonMoi;
         } catch (SQLException e) {
+            System.err.println("Loi tao don hang: " + e.getMessage());
             throw new Exception("Không tạo được đơn hàng: " + e.getMessage(), e);
         }
     }
