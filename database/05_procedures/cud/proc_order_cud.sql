@@ -179,6 +179,10 @@
                     NULLIF(V_TAB(I).MANHAN, 0), NULLIF(V_TAB(I).MATRANGTRI, 0),
                     1 
                 );
+                -- Bánh tùy chỉnh không có trigger cộng tổng tiền nên cộng tại đây.
+                UPDATE DONDATHANG
+                SET TONGTIENHDBAN = NVL(TONGTIENHDBAN, 0) + V_TAB(I).SOLUONG * V_TAB(I).DONGIA
+                WHERE MADON = P_MADON_OUT;
             END IF;
         END LOOP;
         PKG_ERROR_CODES.G_SKIP_STOCK_TRIGGER := FALSE;
