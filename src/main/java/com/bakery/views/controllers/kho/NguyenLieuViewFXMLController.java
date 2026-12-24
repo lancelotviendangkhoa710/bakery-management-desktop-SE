@@ -1,6 +1,5 @@
 package com.bakery.views.controllers.kho;
 
-import com.bakery.model.dao.kho.NguyenLieuDAO;
 import com.bakery.model.dto.kho.DonViTinhDTO;
 import com.bakery.model.dto.kho.NguyenLieuDTO;
 import com.bakery.model.dto.kho.NhaCungCapDTO;
@@ -58,7 +57,6 @@ public class NguyenLieuViewFXMLController extends BaseController implements INgu
     private List<DonViTinhDTO> cachedDsDVT = new ArrayList<>();
     private List<NhaCungCapDTO> cachedDsNCC = new ArrayList<>();
     private NguyenLieuPresenter presenter;
-    private final NguyenLieuDAO nguyenLieuDAO = new NguyenLieuDAO();
 
     // ── Init ───────────────────────────────────────────────────────────────────
 

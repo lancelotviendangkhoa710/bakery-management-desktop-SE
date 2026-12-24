@@ -25,8 +25,8 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
-import com.bakery.model.dao.hethong.CauHinhGioiHanDAO;
 import com.bakery.model.dto.hethong.CauHinhGioiHanDTO;
+import com.bakery.services.hethong.CauHinhGioiHanService;
 import com.bakery.services.khachhang.KhachHangService;
 import com.bakery.model.dto.khachhang.KhachHangDTO;
 import java.net.URL;
@@ -85,7 +85,7 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
     @FXML private Label lblDocChuKhachDua;  // đọc số tiền khách đưa bằng chữ
     @FXML private Label lblDocChuTienCoc;   // đọc số tiền cọc bằng chữ
 
-    private final CauHinhGioiHanDAO cauHinhGioiHanDAO = new CauHinhGioiHanDAO();
+    private final CauHinhGioiHanService cauHinhGioiHanService = new CauHinhGioiHanService();
 
     private Window ownerWindow;
     private Stage dialogStage;
@@ -168,7 +168,7 @@ public class TaoDonHangViewFXMLController implements IDonHangDialogFactory {
         // Giả định chuẩn bị 1 ngày → sản xuất ngày trước ngày giao
         LocalDate ngaySanXuat = ngayGiao.minusDays(1);
         try {
-            CauHinhGioiHanDTO nangLuc = cauHinhGioiHanDAO.layTheoNgay(ngaySanXuat);
+            CauHinhGioiHanDTO nangLuc = cauHinhGioiHanService.layTheoNgay(ngaySanXuat);
             if (nangLuc == null) {
                 lblNangLuc.setText("⚠ Chưa cài giới hạn cho ngày SX " + ngaySanXuat);
                 lblNangLuc.getStyleClass().setAll("lbl-warning");
