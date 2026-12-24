@@ -31,6 +31,8 @@ if ($oracleContainer -eq 'bakery-oracle') {
         Start-Sleep -Seconds 2
     }
     if (-not $oracleReady) { throw 'Oracle chưa sẵn sàng. Kiểm tra docker logs bakery-oracle.' }
+} else {
+    throw 'Chưa có container bakery-oracle. Xem docs/deployment.md để cài đặt CSDL.'
 }
 
 & $mavenPath javafx:run

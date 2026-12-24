@@ -85,7 +85,6 @@ PROMPT [5/6] Tạo stored procedures...
 @@05_procedures/proc_change_status.sql
 @@05_procedures/job_quet_banh_hethan.sql
 @@05_procedures/proc_checking_shift.sql
-@@05_procedures/proc_demo_chapter4.sql
 @@05_procedures/proc_lapbaocao_phieunhap.sql
 @@05_procedures/proc_open_shift.sql
 @@05_procedures/proc_payment_uprannk.sql
