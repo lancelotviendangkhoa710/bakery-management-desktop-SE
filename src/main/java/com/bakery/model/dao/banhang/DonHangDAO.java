@@ -451,7 +451,7 @@ public class DonHangDAO extends BaseDAO {
         List<CTDonTuyChinhDTO> list = new ArrayList<>();
         String sql = "SELECT CT.MACTTC, CT.MADON, CT.MASP, SP.TENSP, CT.SOLUONG, CT.DONGIA, CT.DONGIAVON, "
                 + "CT.MAKC, CT.MACOT, CT.MANHAN, CT.MATRANGTRI, CT.LOICHUCTRENBANH, CT.GHICHUTHOBANH "
-                + "FROM CTDON_TUYCHINH CT "
+                + "FROM CTDONTUYCHINH CT "
                 + "JOIN SANPHAM SP ON CT.MASP = SP.MASP "
                 + "WHERE CT.MADON = ?";
         try (Connection conn = moKetNoi()) {
