@@ -51,8 +51,9 @@ public class SessionWatchdogService extends ScheduledService<Boolean> {
 
     @Override
     protected void succeeded() {
-        super.succeeded();
+        // Phải đọc kết quả trước: super.succeeded() đặt lại value về null để chạy chu kỳ mới.
         Boolean tokenHopLe = getValue();
+        super.succeeded();
         if (Boolean.FALSE.equals(tokenHopLe)) {
             // Token không còn hợp lệ → dọn session + kích hoạt callback trên FX thread
             Platform.runLater(() -> {
